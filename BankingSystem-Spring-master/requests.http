@@ -1,0 +1,66 @@
+### Create Account
+POST http://localhost:8080/accounts/register
+Content-Type: application/json
+
+{
+  "cpf": "90909090909",
+  "password": "10101010"
+}
+
+### Account Login
+POST http://localhost:8080/accounts/login
+Content-Type: application/json
+
+{
+  "accountNumber": 100030,
+  "password": "10101010"
+}
+
+### Get Account Balance
+GET http://localhost:8080/accounts/balance?accountNumber=100029
+
+### Deposit Request
+PUT http://localhost:8080/transactions/deposit
+Content-Type: application/json
+
+{
+  "accountNumber": 100029,
+  "amount": 3000.00
+}
+
+### Withdraw Request
+PUT http://localhost:8080/transactions/withdraw
+Content-Type: application/json
+
+{
+  "accountNumber": 100029,
+  "amount": 1500.00
+}
+
+### Find Transaction Request
+GET http://localhost:8080/transactions?accountNumber=100029&transactionId=152
+
+### Find Account Transaction History
+GET http://localhost:8080/transactions/100029
+
+### Transfer Request
+PUT http://localhost:8080/transactions/transfer
+Content-Type: application/json
+
+{
+  "senderAccount": 100029,
+  "recipientAccount": 100016,
+  "amount": 500.00
+}
+
+### Transactions By Date Request
+GET http://localhost:8080/transactions/100029/2026-11-29
+
+### Deposit History Request
+GET http://localhost:8080/transactions/deposits/100029
+
+### Withdraw History Request
+GET http://localhost:8080/transactions/withdraws/100029
+
+### AccountList by Balance
+GET http://localhost:8080/accounts?balance=100

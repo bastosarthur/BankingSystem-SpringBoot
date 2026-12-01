@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2b">
+  <title>Northstar Bank | BankingSystem</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">N</span><span>NORTHSTAR <small>BANKING SYSTEM</small></span></a>
+      <span class="environment"><i></i> LOCAL ENVIRONMENT</span>
+    </header>
+
+    <section id="authView" class="auth-layout">
+      <div class="intro">
+        <p class="eyebrow">YOUR MONEY, IN MOTION</p>
+        <h1>Banking made<br><em>straightforward.</em></h1>
+        <p class="intro-copy">A clean browser interface for testing your Java banking backend, one transaction at a time.</p>
+        <div class="feature-line"><span>01</span> Account management <b>·</b> <span>02</span> Transfers <b>·</b> <span>03</span> Transaction insights</div>
+      </div>
+      <section class="panel auth-panel">
+        <div class="panel-heading"><p class="eyebrow">WELCOME</p><h2 id="authTitle">Sign in to your account</h2><p id="authSubtitle" class="muted">Enter your account details to continue.</p></div>
+        <div class="tabs"><button class="tab active" data-auth-tab="login">Sign in</button><button class="tab" data-auth-tab="register">Create account</button></div>
+        <form id="loginForm" class="form-stack">
+          <label>Account number<input name="accountNumber" type="number" min="1" placeholder="e.g. 100001" required></label>
+          <label>Password<input name="password" type="password" placeholder="Your password" required></label>
+          <button class="primary-button" type="submit">Sign in <span>→</span></button>
+        </form>
+        <form id="registerForm" class="form-stack hidden">
+          <label>CPF<input name="cpf" inputmode="numeric" maxlength="14" placeholder="Your CPF" required></label>
+          <label>Create password<input name="password" type="password" minlength="4" placeholder="Choose a password" required></label>
+          <button class="primary-button" type="submit">Create account <span>→</span></button>
+        </form>
+        <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+        <p class="security-note"><span>⌑</span> Demo interface · Use test data only</p>
+      </section>
+    </section>
+
+    <section id="bankView" class="bank-view hidden">
+      <div class="welcome-row"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h1>Good to see you.</h1><p class="muted">Your account at a glance.</p></div><button id="logoutButton" class="ghost-button">Sign out ↗</button></div>
+      <div class="overview-grid">
+        <article class="balance-card"><div class="card-top"><span>AVAILABLE BALANCE</span><span class="live-dot">● ACTIVE</span></div><div id="balanceValue" class="balance-value">R$ —</div><div class="account-meta"><span>ACCOUNT NUMBER</span><strong id="accountNumberLabel">—</strong></div><button id="refreshBalance" class="balance-refresh">↻ Refresh balance</button></article>
+        <article class="account-card"><p class="eyebrow">ACCOUNT HOLDER</p><h3 id="cpfLabel">—</h3><p class="muted">CPF registered on this account</p><div class="account-divider"></div><p class="eyebrow">QUICK TIP</p><p class="tip">Use the panels below to test your API operations. Responses and errors from your backend will appear here.</p></article>
+      </div>
+
+      <div class="section-heading"><div><p class="eyebrow">BANKING OPERATIONS</p><h2>What would you like to do?</h2></div></div>
+      <div class="operations-grid">
+        <section class="panel operation-panel"><div class="operation-title"><span class="operation-icon">＋</span><div><h3>Deposit</h3><p class="muted">Add funds to your account</p></div></div><form id="depositForm" class="form-stack compact"><label>Amount (BRL)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label><button class="primary-button" type="submit">Make deposit</button></form><div class="message" id="depositMessage" role="status"></div></section>
+        <section class="panel operation-panel"><div class="operation-title"><span class="operation-icon">−</span><div><h3>Withdraw</h3><p class="muted">Take money out</p></div></div><form id="withdrawForm" class="form-stack compact"><label>Amount (BRL)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label><button class="primary-button" type="submit">Make withdrawal</button></form><div class="message" id="withdrawMessage" role="status"></div></section>
+        <section class="panel operation-panel"><div class="operation-title"><span class="operation-icon">⇄</span><div><h3>Transfer</h3><p class="muted">Send funds to another account</p></div></div><form id="transferForm" class="form-stack compact"><label>Recipient account<input name="recipientAccount" type="number" min="1" placeholder="Account number" required></label><label>Amount (BRL)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label><button class="primary-button" type="submit">Send transfer</button></form><div class="message" id="transferMessage" role="status"></div></section>
+      </div>
+
+      <div class="section-heading results-heading"><div><p class="eyebrow">ACCOUNT ACTIVITY</p><h2>Transactions & reports</h2></div></div>
+      <div class="reports-grid">
+        <section class="panel report-panel"><h3>Transaction history</h3><p class="muted">All transactions linked to your account.</p><button class="secondary-button" id="historyButton">Load transaction history</button></section>
+        <section class="panel report-panel"><h3>Find by transaction ID</h3><p class="muted">Retrieve one specific transaction.</p><form id="findForm" class="inline-form"><input name="transactionId" type="number" min="1" placeholder="Transaction ID" required><button class="secondary-button">Search</button></form></section>
+        <section class="panel report-panel"><h3>Filter by date</h3><p class="muted">Show transactions from a specific date.</p><form id="dateForm" class="inline-form"><input name="date" type="date" required><button class="secondary-button">Filter</button></form></section>
+        <section class="panel report-panel"><h3>Deposits</h3><p class="muted">List deposits for this account.</p><button class="secondary-button" id="depositsButton">Load deposits</button></section>
+        <section class="panel report-panel"><h3>Withdrawals</h3><p class="muted">List withdrawals for this account.</p><button class="secondary-button" id="withdrawalsButton">Load withdrawals</button></section>
+      </div>
+
+      <section class="panel results-panel"><div class="results-top"><div><p class="eyebrow">API RESPONSE</p><h3 id="resultsTitle">Your results will appear here</h3></div><span id="resultsCount" class="results-count"></span></div><div id="resultsContent" class="results-content"><div class="empty-state">Choose an operation above to display its response.</div></div></section>
+      <details class="admin-tool"><summary>Additional endpoint · Find accounts by balance</summary><p class="muted">This endpoint returns accounts matching a balance. It is included for API testing, not as a customer-facing banking feature.</p><form id="accountsByBalanceForm" class="inline-form"><input name="balance" type="number" step="0.01" min="0" placeholder="Exact balance" required><button class="secondary-button">Search accounts</button></form><div id="accountsByBalanceMessage" class="message"></div></details>
+      <footer class="footer-note">Northstar Bank · Local development interface · Not a real banking service</footer>
+    </section>
+  </main>
+</body>
+</html>
