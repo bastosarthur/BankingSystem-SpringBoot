@@ -22,7 +22,8 @@ import jakarta.annotation.PostConstruct;
 
 
 @Service
-public class AccountService {
+public class
+AccountService {
 
     private final TransactionDAO transactionDAO;
 
