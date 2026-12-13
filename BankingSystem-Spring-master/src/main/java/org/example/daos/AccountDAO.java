@@ -1,22 +1,22 @@
 package org.example.daos;
 
 import org.example.entities.Account;
-import org.hibernate.Session;
 
 import org.springframework.stereotype.Repository;
-import jakarta.annotation.PostConstruct;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 
 @Repository
-public class AccountDAO {
+public interface AccountDAO extends JpaRepository<Account,{
 
-    @PostConstruct
-    public void initialize() {
-        System.out.println("AccountDAO initialized successfully");
-    }
+
 
     public int persistAccount(Session session, Account account) {
         session.persist(account);
