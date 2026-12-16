@@ -1,4 +1,4 @@
-package org.example.daos;
+package org.example.repositories;
 
 import org.example.entities.Transaction;
 import org.hibernate.Session;
@@ -20,26 +20,9 @@ public class TransactionDAO {
         System.out.println("TransactionDAO initialized successfully");
     }
 
-    public int persistTransaction(Session session, Transaction BankTransaction) {
-        session.persist(BankTransaction);
-        return BankTransaction.getId();
-    }
 
-    public Transaction findTransaction(Session session, int accountNumber, int transactionId) {
-        return session.createQuery("""
-                        FROM Transaction
-                        WHERE
-                        (
-                        sender.accountNumber = :accountNumber
-                        OR recipient.accountNumber = :accountNumber
-                        )
-                        AND id = :transactionId
-                        """, Transaction.class)
-                        .setParameter("accountNumber", accountNumber)
-                        .setParameter("transactionId", transactionId)
-                        .getSingleResultOrNull();
-    }
 
+    /*
     public List<Transaction> findAccountTransactions(Session session, int accountNumber) {
         return session.createQuery("""
                         FROM Transaction
@@ -104,4 +87,6 @@ public class TransactionDAO {
                 .setParameter("account_number", accountNumber)
                 .getResultList();
     }
+
+     */
 }

@@ -1,4 +1,4 @@
-package org.example.dto;
+package org.example.dto.requests;
 
 import java.time.LocalDate;
 

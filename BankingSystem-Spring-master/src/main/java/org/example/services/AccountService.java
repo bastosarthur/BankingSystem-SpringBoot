@@ -1,23 +1,26 @@
 package org.example.services;
 
-import org.example.HibernateUtil;
-import org.example.daos.AccountDAO;
-import org.example.daos.TransactionDAO;
-import org.example.dto.AccResponse;
-import org.example.dto.FindTransactionResponse;
+import org.example.dto.requests.CreateAccountRequest;
+import org.example.entities.AccountCredentials;
+import org.example.enums.AccountStatus;
+import org.example.enums.AccountType;
+import org.example.repositories.AccountCredentialsRepository;
+import org.example.repositories.AccountRepository;
+import org.example.dto.responses.AccountResponse;
+import org.example.dto.responses.FindTransactionResponse;
 import org.example.entities.Account;
 import org.example.entities.Transaction;
 import org.example.exceptions.*;
-import org.hibernate.Session;
+import org.example.utility.CardNumberGenerator;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.mindrot.jbcrypt.BCrypt;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 
 
@@ -25,13 +28,16 @@ import jakarta.annotation.PostConstruct;
 public class
 AccountService {
 
-    private final TransactionDAO transactionDAO;
+    private final AccountRepository accountRep;
+    private final AccountCredentialsRepository accCredentialsRep;
+    private final CardNumberGenerator cardGenerator;
 
-    private final AccountDAO accDAO;
-
-    public AccountService(TransactionDAO transactionDAO, AccountDAO accDAO) {
-        this.transactionDAO = transactionDAO;
-        this.accDAO = accDAO;
+    public AccountService(
+            AccountRepository accountRep, AccountCredentialsRepository accCredentialsRep,
+            CardNumberGenerator cardGenerator) {
+        this.accountRep = accountRep;
+        this.accCredentialsRep = accCredentialsRep;
+        this.cardGenerator = cardGenerator;
     }
 
     @PostConstruct
@@ -39,33 +45,36 @@ AccountService {
         System.out.println("AccountService initialized successfully");
     }
 
-    public int createAccount(String cpf, String password) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            boolean cpfExists = accDAO.findAccountByCpf(session, cpf);
-            if (cpfExists) {
-                throw new CpfAlreadyRegisteredException("CPF already registered.");
-            }
-            org.hibernate.Transaction transaction = session.beginTransaction();
-            Account account = new Account(cpf);
-            try {
-                int accountNumber = accDAO.persistAccount(session, account);
-                String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
-                int password_success = accDAO.persistPassword(session, accountNumber, hashedPassword);
-                if (password_success != 1) {
-                    throw new PasswordPersistenceFailedException("Failed to persist password. Transaction rolled back");
-                }
-                transaction.commit();
-                return accountNumber;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
+    @Transactional
+    public AccountResponse createAccount(CreateAccountRequest request) {
+        int docLength = request.getDocument().length();
+
+        if (((request.getType() == AccountType.PERSON && docLength != 11) ||
+                (request.getType() == AccountType.BUSINESS && docLength != 14))) {
+            throw new InvalidDocumentException();
         }
+        if (accountRep.existsByCpfOrCnpj(request.getDocument(), request.getDocument())) {
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.DOCUMENT_ALREADY_REGISTERED);
+        }
+        if (accountRep.existsByPhoneIgnoreCase(request.getPhone())) {
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
+        }
+        if (accountRep.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
+        }
+
+        String cardNumber = cardGenerator.generateUniqueCardNumber();
+        String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
+        Account account = new Account(request.getType(), AccountStatus.ACTIVE, request.getDocument(), request.getName(),
+                request.getEmail(), request.getPhone(), cardNumber);
+        accountRep.save(account);
+        AccountCredentials credentials = new AccountCredentials(account.getAccountNumber(), hashedPassword);
+        accCredentialsRep.save(credentials);
+        return new AccountResponse(account);
     }
 
-    public AccResponse accountLogin(int accountNumber, String tryPassword) {
+    /*
+    public AccountResponse accountLogin(int accountNumber, String tryPassword) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Account account = accDAO.findAccount(session, accountNumber);
             if (account == null) {
@@ -73,7 +82,7 @@ AccountService {
             }
             String hashedPassword = accDAO.getPasswordHash(session, account.getAccountNumber());
             if (BCrypt.checkpw(tryPassword, hashedPassword)) {
-                AccResponse accResponse = new AccResponse();
+                AccountResponse accResponse = new AccountResponse();
                 accResponse.setAccountNumber(account.getAccountNumber());
                 accResponse.setCpf(account.getCpf());
                 accResponse.setBalance(account.getBalance());
@@ -319,17 +328,19 @@ AccountService {
         }
     }
 
-    public List<AccResponse> accountsByBalance(BigDecimal balance) {
+    public List<AccountResponse> accountsByBalance(BigDecimal balance) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             List<Account> accountByBalanceList = accDAO.accountsByBalance(session, balance);
 
-            List<AccResponse> accResponseList = new ArrayList<>();
+            List<AccountResponse> accResponseList = new ArrayList<>();
             for (Account account : accountByBalanceList) {
-                accResponseList.add(new AccResponse(
+                accResponseList.add(new AccountResponse(
                         account.getAccountNumber(), account.getCpf(), account.getBalance()));
 
             }
             return accResponseList;
         }
     }
+
+     */
 }

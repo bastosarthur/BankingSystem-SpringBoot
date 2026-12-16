@@ -1,14 +1,14 @@
-package org.example.dto;
+package org.example.dto.requests;
 
 import java.math.BigDecimal;
 
-public class WithdrawRequest {
+public class DepositRequest {
 
     private int accountNumber;
 
     private BigDecimal amount;
 
-    private WithdrawRequest() {}
+    private DepositRequest() {}
 
     public int getAccountNumber() {
         return accountNumber;

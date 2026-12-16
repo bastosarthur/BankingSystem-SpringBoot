@@ -3,8 +3,12 @@ POST http://localhost:8080/accounts/register
 Content-Type: application/json
 
 {
-  "cpf": "90909090909",
-  "password": "10101010"
+  "name": "Arthur Rocha",
+  "document": "10716611406",
+  "email": "arthurbastosr@gmail.com",
+  "phone": "81981355792",
+  "type": "PERSON",
+  "password": "Arthur123*"
 }
 
 ### Account Login

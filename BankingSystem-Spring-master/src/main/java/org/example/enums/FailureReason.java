@@ -3,6 +3,7 @@ package org.example.enums;
 public enum FailureReason {
     INSUFFICIENT_BALANCE,
     ACCOUNT_FROZEN,
+    ACCOUNT_TERMINATED,
     INTERNAL_SERVER_ERROR,
     SENDER_ACCOUNT_NOT_FOUND,
     RECIPIENT_ACCOUNT_NOT_FOUND,

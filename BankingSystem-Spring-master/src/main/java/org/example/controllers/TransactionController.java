@@ -1,12 +1,13 @@
 package org.example.controllers;
 
-import org.example.dto.*;
+import org.example.dto.requests.*;
+import org.example.dto.requests.CreateAccountRequest;
+import org.example.dto.responses.FindTransactionResponse;
 import org.example.services.AccountService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -18,6 +19,7 @@ public class TransactionController {
     public TransactionController(AccountService accService) {
         this.accService = accService;
     }
+    /*
 
     @PutMapping("/deposit")
     public ResponseEntity<?> deposit(@RequestBody DepositRequest request) {
@@ -45,7 +47,7 @@ public class TransactionController {
     }
 
     @PostMapping("/find/history")
-    public ResponseEntity<?> accountTransactionHistory(@RequestBody AccRequest request) {
+    public ResponseEntity<?> accountTransactionHistory(@RequestBody CreateAccountRequest.AccRequest request) {
 
         List<FindTransactionResponse> requestResponseList = accService.getAccountTransactions(request.getAccountNumber());
 
@@ -88,5 +90,7 @@ public class TransactionController {
 
         return ResponseEntity.status(HttpStatus.OK).body(withdrawList); // Status 200
     }
+
+     */
 
 }

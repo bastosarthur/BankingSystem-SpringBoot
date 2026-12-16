@@ -1,4 +1,4 @@
-package org.example.dto;
+package org.example.dto.responses;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

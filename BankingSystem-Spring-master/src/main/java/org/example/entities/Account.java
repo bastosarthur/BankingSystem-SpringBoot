@@ -26,6 +26,15 @@ public class Account {
     @Column(name = "cnpj", length = 14, unique = true)
     private String cnpj;
 
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "email", unique = true, nullable = false)
+    private String email;
+
+    @Column(name = "phone", unique = true, nullable = false)
+    private String phone;
+
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "type", nullable = false)
     private AccountType type;
@@ -53,11 +62,13 @@ public class Account {
 
     protected Account() {}
 
-    public Account(AccountType type, String document, AccountStatus status,
-                   BigDecimal balance, String creditCard) {
+    public Account(AccountType type, AccountStatus status, String document, String name,
+                   String email, String phone, String creditCard) {
         this.type = type;
         this.status = status;
-        this.balance = balance;
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
         this.creditCard = creditCard;
 
         if (type == AccountType.PERSON) {
