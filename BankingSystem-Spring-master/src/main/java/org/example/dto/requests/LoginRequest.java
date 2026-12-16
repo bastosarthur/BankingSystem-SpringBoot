@@ -1,23 +1,18 @@
 package org.example.dto.requests;
 
+import jakarta.validation.constraints.*;
+
 public class LoginRequest {
 
-    private int accountNumber;
+    private String document;
 
     private String password;
 
     private LoginRequest() {}
 
-    public int getAccountNumber() {
-        return accountNumber;
-    }
 
     public String getPassword() {
         return password;
-    }
-
-    public void setAccountNumber(int newAccountNumber) {
-        this.accountNumber = newAccountNumber;
     }
 
     public void setPassword(String newPassword) {

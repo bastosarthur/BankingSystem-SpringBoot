@@ -73,7 +73,7 @@ AccountService {
         return new AccountResponse(account);
     }
 
-    /*
+
     public AccountResponse accountLogin(int accountNumber, String tryPassword) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Account account = accDAO.findAccount(session, accountNumber);
@@ -93,6 +93,8 @@ AccountService {
             throw exception;
         }
     }
+
+    /*
 
     public int deposit(int accountNumber, BigDecimal amount) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {

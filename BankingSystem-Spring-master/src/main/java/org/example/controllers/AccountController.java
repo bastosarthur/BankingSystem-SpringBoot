@@ -1,5 +1,6 @@
 package org.example.controllers;
 
+import jakarta.validation.Valid;
 import org.example.dto.requests.CreateAccountRequest;
 import org.example.dto.responses.AccountResponse;
 import org.example.services.AccountService;
@@ -18,7 +19,7 @@ public class AccountController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> createAccount(@RequestBody CreateAccountRequest request) {
+    public ResponseEntity<?> createAccount(@Valid @RequestBody CreateAccountRequest request) {
 
         AccountResponse response = accService.createAccount(request);
 
