@@ -2,6 +2,14 @@ package org.example.entities;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import org.example.enums.AccountStatus;
+import org.example.enums.AccountType;
+import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.generator.EventType;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "accounts", schema = "banking")
@@ -10,45 +18,93 @@ public class Account {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "account_number")
-    private int accountNumber;
+    private Long accountNumber;
 
-    @Column(name = "cpf", nullable = false, length = 11)
+    @Column(name = "cpf", updatable = false, length = 11, unique = true)
     private String cpf;
+
+    @Column(name = "cnpj", length = 14, unique = true)
+    private String cnpj;
+
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "type", nullable = false)
+    private AccountType type;
+
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "status", nullable = false)
+    private AccountStatus status;
 
     @Column(name = "balance", nullable = false)
     private BigDecimal balance = BigDecimal.ZERO;
 
-    @Transient
-    private boolean isLogged = false;
+    @Column(name = "credit_card", length = 16, unique = true)
+    private String creditCard;
 
-    @Transient
-    private long loginTime;
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "frozen_at")
+    private LocalDateTime frozenAt;
+
+    @Column(name = "closed_at")
+    private LocalDateTime closedAt;
+
 
     protected Account() {}
 
-    public Account(int accountNumber, String cpf, BigDecimal balance) {
-        this.accountNumber = accountNumber;
-        this.cpf = cpf;
+    public Account(AccountType type, String document, AccountStatus status,
+                   BigDecimal balance, String creditCard) {
+        this.type = type;
+        this.status = status;
         this.balance = balance;
+        this.creditCard = creditCard;
+
+        if (type == AccountType.PERSON) {
+            this.cpf = document;
+        } else if (type == AccountType.BUSINESS) {
+            this.cnpj = document;
+        }
     }
 
-    public Account(String cpf) {
-        this.cpf = cpf;
-    }
-
-    @Override
-        public String toString() {
-            return "\nAccount Number: " + accountNumber +
-                    "\nCpf: " + cpf +
-                    "\nBalance: %.2f".formatted(balance) + "\n";
-    }
-
-    public int getAccountNumber() {
+    public Long getAccountNumber() {
         return accountNumber;
+    }
+
+    public void setAccountNumber(Long newAccountNumber) {
+        this.accountNumber = newAccountNumber;
     }
 
     public String getCpf() {
         return cpf;
+    }
+
+    public void setCpf(String newCpf) {
+        this.cpf = newCpf;
+    }
+
+    public String getCnpj() {
+        return cnpj;
+    }
+
+    public void setCnpj(String newCnpj) {
+        this.cnpj = newCnpj;
+    }
+
+    public AccountType getType() {
+        return type;
+    }
+
+    public void setType(AccountType newType) {
+        this.type = newType;
+    }
+
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(AccountStatus newStatus) {
+        this.status = newStatus;
     }
 
     public BigDecimal getBalance() {
@@ -59,20 +115,39 @@ public class Account {
         this.balance = newBalance;
     }
 
-    public boolean isLogged() {
-        return isLogged;
+    public String getCreditCard() {
+        return creditCard;
     }
 
-    public void setLogged(boolean newIsLogged) {
-        this.isLogged = newIsLogged;
+    public void setCreditCard(String newCreditCard) {
+        this.creditCard = newCreditCard;
     }
 
-    public long getLoginTime() {
-        return loginTime;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setLoginTime(long newLoginTime) {
-        this.loginTime = newLoginTime;
+    public void setCreatedAt(LocalDateTime newCreatedAt) {
+        this.createdAt = newCreatedAt;
     }
+
+    public LocalDateTime getFrozenAt() {
+        return frozenAt;
+    }
+
+    public void setFrozenAt(LocalDateTime newFrozenAt) {
+        this.frozenAt = newFrozenAt;
+    }
+
+    public LocalDateTime getClosedAt() {
+        return closedAt;
+    }
+
+    public void setClosedAt(LocalDateTime newClosedAt) {
+        this.closedAt = newClosedAt;
+    }
+
+
+
 
 }
