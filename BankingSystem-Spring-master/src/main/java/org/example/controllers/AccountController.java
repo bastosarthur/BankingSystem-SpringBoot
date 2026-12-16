@@ -1,14 +1,16 @@
 package org.example.controllers;
 
 import jakarta.validation.Valid;
-import org.example.dto.requests.CreateAccountRequest;
-import org.example.dto.responses.AccountResponse;
+import org.example.dto.requests.*;
+import org.example.dto.responses.*;
 import org.example.services.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Validated
 @RequestMapping("/accounts")
 public class AccountController {
 
@@ -21,19 +23,21 @@ public class AccountController {
     @PostMapping("/register")
     public ResponseEntity<?> createAccount(@Valid @RequestBody CreateAccountRequest request) {
 
-        AccountResponse response = accService.createAccount(request);
+        AccountCreationResponse response = accService.createAccount(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-    /*
+
 
     @PostMapping("/login")
-    public ResponseEntity<?> accountLogin(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> accountLogin(@Valid @RequestBody LoginRequest request) {
 
-        AccountResponse accResponse = accService.accountLogin(request.getAccountNumber(), request.getPassword());
+        LoginResponse response = accService.accountLogin(request);
 
-        return ResponseEntity.status(HttpStatus.OK).body(accResponse);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
+    /*
 
     @PostMapping("/balance")
     public ResponseEntity<?> getBalance(@RequestBody org.example.dto.requests.CreateAccountRequest.AccRequest request) {

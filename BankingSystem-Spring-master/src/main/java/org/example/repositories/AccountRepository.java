@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Lock;
 import jakarta.persistence.LockModeType;
 
+import java.util.Optional;
+
 
 @Repository
 public interface AccountRepository extends JpaRepository<Account, Long> {
@@ -19,10 +21,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     boolean existsByCreditCard(String number);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT a FROM Account a WHERE a.cpf = :cpf")
-    Account findByCpfForUpdate(@Param("cpf") String cpf);
+    @Query("SELECT a FROM Account a WHERE a.cpf = :document OR a.cnpj = :document")
+    Optional<Account> findByCpfOrCnpjForUpdate(@Param("document") String document);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT a FROM Account a WHERE a.cnpj = :cnpj")
-    Account findByCnpjForUpdate(@Param("cnpj") String cnpj);
+    @Query("SELECT a FROM Account a WHERE a.cpf = :document OR a.cnpj = :document")
+    Optional<Account> findByCpfOrCnpj(@Param("document") String document);
 }

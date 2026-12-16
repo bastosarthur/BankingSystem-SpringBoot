@@ -3,7 +3,7 @@ package org.example.exceptions;
 public class ErrorMessages {
     public static final String ACCOUNT_NOT_FOUND = "Account not found.";
     public static final String ACCESS_DENIED = "Access denied.";
-    public static final String INVALID_CREDENTIALS = "Invalid credentials.";
+    public static final String INVALID_CREDENTIALS = "Invalid credentials. Please try again.";
     public static final String INSUFFICIENT_BALANCE = "Insufficient balance.";
     public static final String RECIPIENT_NOT_FOUND = "Recipient account not found.";
     public static final String ACCOUNT_FROZEN = "This account is currently frozen. Please contact customer support.";
@@ -16,5 +16,17 @@ public class ErrorMessages {
     public static final String EMAIL_ALREADY_REGISTERED = "Email already registered.";
     public static final String PHONE_ALREADY_REGISTERED = "Phone already registered.";
     public static final String DOCUMENT_ALREADY_REGISTERED = "Document already registered.";
+
+    public static final String INVALID_NAME_FORMAT_MESSAGE = "Error: Invalid name format.";
+    public static final String INVALID_BUSINESS_NAME_FORMAT_MESSAGE = "Error: Invalid company name format.";
+    public static final String INVALID_CNPJ_FORMAT_MESSAGE = "Error: Invalid CNPJ format.";
+    public static final String INVALID_EMAIL_FORMAT_MESSAGE = "Error: Invalid email format.";
+    public static final String INVALID_CPF_FORMAT_MESSAGE = "Error: Invalid CPF format.";
+    public static final String INVALID_PHONE_FORMAT_MESSAGE = "Error: Invalid phone format.";
+    public static final String INVALID_ACCOUNT_FORMAT_MESSAGE = "Error: Invalid account number format.";
+    public static final String INVALID_NEW_PASSWORD_FORMAT_MESSAGE = "Error: Invalid new password format.";
+    public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid credentials. Please try again.";
+    public static final String INCOMPLETE_REQUEST_MESSAGE = "Incomplete request";
+    public static final String INVALID_ACCOUNT_TYPE = "Invalid account type.";
 
 }

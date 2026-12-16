@@ -158,6 +158,30 @@ public class Account {
         this.closedAt = newClosedAt;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String newEmail) {
+        this.email = newEmail;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String newName) {
+        this.name = newName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String newPhone) {
+        this.phone = newPhone;
+    }
+
 
 
 

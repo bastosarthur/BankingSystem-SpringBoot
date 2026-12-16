@@ -1,24 +1,18 @@
 package org.example.services;
 
 import org.example.dto.requests.CreateAccountRequest;
+import org.example.dto.requests.LoginRequest;
+import org.example.dto.responses.LoginResponse;
 import org.example.entities.AccountCredentials;
 import org.example.enums.AccountStatus;
 import org.example.enums.AccountType;
 import org.example.repositories.AccountCredentialsRepository;
 import org.example.repositories.AccountRepository;
-import org.example.dto.responses.AccountResponse;
-import org.example.dto.responses.FindTransactionResponse;
+import org.example.dto.responses.AccountCreationResponse;
 import org.example.entities.Account;
-import org.example.entities.Transaction;
 import org.example.exceptions.*;
 import org.example.utility.CardNumberGenerator;
 import org.mindrot.jbcrypt.BCrypt;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
@@ -46,7 +40,7 @@ AccountService {
     }
 
     @Transactional
-    public AccountResponse createAccount(CreateAccountRequest request) {
+    public AccountCreationResponse createAccount(CreateAccountRequest request) {
         int docLength = request.getDocument().length();
 
         if (((request.getType() == AccountType.PERSON && docLength != 11) ||
@@ -70,28 +64,21 @@ AccountService {
         accountRep.save(account);
         AccountCredentials credentials = new AccountCredentials(account.getAccountNumber(), hashedPassword);
         accCredentialsRep.save(credentials);
-        return new AccountResponse(account);
+        return new AccountCreationResponse(account);
     }
 
 
-    public AccountResponse accountLogin(int accountNumber, String tryPassword) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Account account = accDAO.findAccount(session, accountNumber);
-            if (account == null) {
-                throw new AccountNotFoundException("Account not found.");
-            }
-            String hashedPassword = accDAO.getPasswordHash(session, account.getAccountNumber());
-            if (BCrypt.checkpw(tryPassword, hashedPassword)) {
-                AccountResponse accResponse = new AccountResponse();
-                accResponse.setAccountNumber(account.getAccountNumber());
-                accResponse.setCpf(account.getCpf());
-                accResponse.setBalance(account.getBalance());
-                return accResponse;
-            }
-            return null;
-        } catch (RuntimeException exception) {
-            throw exception;
+    public LoginResponse accountLogin(LoginRequest request) {
+
+        Account account = accountRep.findByCpfOrCnpj(request.getDocument())
+                .orElseThrow(InvalidCredentialsException::new);
+        AccountCredentials credentials = accCredentialsRep.findById(account.getAccountNumber())
+                .orElseThrow(InvalidCredentialsException::new);
+        String hashedPassword = credentials.getHashedPassword();
+        if (!BCrypt.checkpw(request.getPassword(), hashedPassword)) {
+            throw new InvalidCredentialsException();
         }
+        return new LoginResponse(account);
     }
 
     /*

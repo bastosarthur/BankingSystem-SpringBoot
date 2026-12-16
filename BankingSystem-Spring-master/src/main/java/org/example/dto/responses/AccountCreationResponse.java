@@ -2,30 +2,34 @@ package org.example.dto.responses;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.example.entities.Account;
+import org.example.enums.AccountStatus;
 import org.example.enums.AccountType;
 import java.math.BigDecimal;
 
 @JsonPropertyOrder({
         "accountNumber",
-        "cardNumber",
-        "balance",
+        "status",
         "document",
+        "cardNumber",
+        "balance"
 })
 
-public class AccountResponse {
+public class AccountCreationResponse {
 
     private Long accountNumber;
+    private AccountStatus status;
     private String document;
     private String cardNumber;
     private BigDecimal balance;
 
-    public AccountResponse() {}
+    public AccountCreationResponse() {}
 
-    public AccountResponse(Account account) {
+    public AccountCreationResponse(Account account) {
         this.accountNumber = account.getAccountNumber();
         this.document = account.getType() == AccountType.PERSON ? account.getCpf() : account.getCnpj();
         this.cardNumber = account.getCreditCard();
         this.balance = account.getBalance();
+        this.status = account.getStatus();
     }
 
     public Long getAccountNumber() {
@@ -58,5 +62,13 @@ public class AccountResponse {
 
     public void setCardNumber(String newCardNumber) {
         this.cardNumber = newCardNumber;
+    }
+
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(AccountStatus newStatus) {
+        this.status = newStatus;
     }
 }

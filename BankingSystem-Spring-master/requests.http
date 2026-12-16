@@ -16,8 +16,8 @@ POST http://localhost:8080/accounts/login
 Content-Type: application/json
 
 {
-  "accountNumber": 100030,
-  "password": "10101010"
+  "document": "10716611406",
+  "password": "Arthur123*"
 }
 
 ### Get Account Balance

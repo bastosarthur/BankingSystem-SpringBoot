@@ -3,30 +3,31 @@ package org.example.dto.requests;
 import org.example.dto.ValidationPatterns;
 import org.example.enums.AccountType;
 import jakarta.validation.constraints.*;
+import org.example.exceptions.ErrorMessages;
 
 public class CreateAccountRequest {
 
-    @NotBlank(message = ValidationPatterns.INCOMPLETE_REQUEST_MESSAGE)
-    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ValidationPatterns.INVALID_NAME_FORMAT_MESSAGE)
+    @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ErrorMessages.INVALID_NAME_FORMAT_MESSAGE)
     private String name;
 
-    @Pattern(regexp = ValidationPatterns.DOCUMENT_REGEX, message = ValidationPatterns.INVALID_CPF_FORMAT_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.DOCUMENT_REGEX, message = ErrorMessages.INVALID_CPF_FORMAT_MESSAGE)
     private String document;
 
-    @NotBlank(message = ValidationPatterns.INCOMPLETE_REQUEST_MESSAGE)
-    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = ValidationPatterns.INVALID_EMAIL_FORMAT_MESSAGE)
+    @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = ErrorMessages.INVALID_EMAIL_FORMAT_MESSAGE)
     private String email;
 
-    @NotBlank(message = ValidationPatterns.INCOMPLETE_REQUEST_MESSAGE)
-    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ValidationPatterns.INVALID_PHONE_FORMAT_MESSAGE)
+    @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ErrorMessages.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
-    @NotBlank(message = ValidationPatterns.INCOMPLETE_REQUEST_MESSAGE)
-    @Pattern(regexp = ValidationPatterns.ACCOUNT_TYPE_REGEX, message = ValidationPatterns.INVALID_ACCOUNT_TYPE)
+    @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.ACCOUNT_TYPE_REGEX, message = ErrorMessages.INVALID_ACCOUNT_TYPE)
     private AccountType type;
 
-    @NotBlank(message = ValidationPatterns.INCOMPLETE_REQUEST_MESSAGE)
-    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ValidationPatterns.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
+    @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
+    @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ErrorMessages.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
     private String password;
 
 
