@@ -6,10 +6,10 @@ import org.example.daos.TransactionDAO;
 import org.example.dto.AccResponse;
 import org.example.dto.FindTransactionResponse;
 import org.example.entities.Account;
-import org.example.entities.BankTransaction;
+import org.example.entities.Transaction;
 import org.example.exceptions.*;
 import org.hibernate.Session;
-import org.hibernate.Transaction;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ AccountService {
             if (cpfExists) {
                 throw new CpfAlreadyRegisteredException("CPF already registered.");
             }
-            Transaction transaction = session.beginTransaction();
+            org.hibernate.Transaction transaction = session.beginTransaction();
             Account account = new Account(cpf);
             try {
                 int accountNumber = accDAO.persistAccount(session, account);
@@ -87,14 +87,14 @@ AccountService {
 
     public int deposit(int accountNumber, BigDecimal amount) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Transaction transaction = session.beginTransaction();
+            org.hibernate.Transaction transaction = session.beginTransaction();
             try {
                 Account managedAccount = accDAO.findAccount(session, accountNumber);
                 if (managedAccount == null) {
                     throw new AccountNotFoundException("Account not found.");
                 }
                 managedAccount.setBalance(managedAccount.getBalance().add(amount));
-                BankTransaction BankTransaction = new BankTransaction("deposit", null,
+                Transaction BankTransaction = new Transaction("deposit", null,
                         managedAccount, amount, true);
                 int transactionId = transactionDAO.persistTransaction(session, BankTransaction);
 
@@ -113,7 +113,7 @@ AccountService {
     public int withdraw(int accountNumber, BigDecimal amount) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Transaction transaction = session.beginTransaction();
+            org.hibernate.Transaction transaction = session.beginTransaction();
             try {
                 Account managedAccount = accDAO.findAccount(session, accountNumber);
                 if (managedAccount == null) {
@@ -123,7 +123,7 @@ AccountService {
                     throw new InsufficientBalanceException("Insufficient balance");
                 }
                 managedAccount.setBalance(managedAccount.getBalance().subtract(amount));
-                BankTransaction BankTransaction = new BankTransaction("withdraw", managedAccount,
+                Transaction BankTransaction = new Transaction("withdraw", managedAccount,
                                 null, amount, true);
                 int transactionId = transactionDAO.persistTransaction(session, BankTransaction);
 
@@ -140,7 +140,7 @@ AccountService {
 
     public FindTransactionResponse getTransaction(int accountNumber, int transactionId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            BankTransaction transaction = transactionDAO.findTransaction(session, accountNumber, transactionId);
+            Transaction transaction = transactionDAO.findTransaction(session, accountNumber, transactionId);
 
             if (transaction == null) {
                 throw new TransactionNotFoundException("Transaction not found.");
@@ -168,12 +168,12 @@ AccountService {
     public List<FindTransactionResponse> getAccountTransactions(int accountNumber) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<BankTransaction> transactionList = transactionDAO.findAccountTransactions(
+            List<Transaction> transactionList = transactionDAO.findAccountTransactions(
                     session, accountNumber);
 
             List<FindTransactionResponse> requestResponseList = new ArrayList<>();
             String status;
-            for (BankTransaction transaction : transactionList) {
+            for (Transaction transaction : transactionList) {
                 if (transaction.getStatus()) {
                     status = "CONFIRMED";
                 } else {
@@ -207,7 +207,7 @@ AccountService {
     public int transfer(int senderAccount, int recipientAccount, BigDecimal amount) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Transaction transaction = session.beginTransaction();
+            org.hibernate.Transaction transaction = session.beginTransaction();
             try {
                 if (senderAccount == recipientAccount) {
                     throw new SameAccountTransferException("Transfer to the same account.");
@@ -225,7 +225,7 @@ AccountService {
                     throw new RecipientNotFoundException("Recipient account not found.");
                 }
                 Account receiver = session.getReference(Account.class, recipientAccount);
-                BankTransaction newTransaction = new BankTransaction("transfer", managedSender, receiver,
+                Transaction newTransaction = new Transaction("transfer", managedSender, receiver,
                         amount, true);
                 int transactionId = transactionDAO.persistTransaction(session, newTransaction);
 
@@ -243,12 +243,12 @@ AccountService {
     public List<FindTransactionResponse> searchTransactionsByDate(int accountNumber, LocalDate date) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<BankTransaction> transactionByDateList =
+            List<Transaction> transactionByDateList =
                     transactionDAO.findAccountTransactionsByDate(session, accountNumber, date);
 
             List<FindTransactionResponse> requestResponseList = new ArrayList<>();
             String status;
-            for (BankTransaction transaction : transactionByDateList) {
+            for (Transaction transaction : transactionByDateList) {
                 if (transaction.getStatus()) {
                     status = "CONFIRMED";
                 } else {
@@ -270,11 +270,11 @@ AccountService {
     public List<FindTransactionResponse> depositList(int accountNumber) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<BankTransaction> depositList = transactionDAO.depositTransactions(session, accountNumber);
+            List<Transaction> depositList = transactionDAO.depositTransactions(session, accountNumber);
 
             List<FindTransactionResponse> requestResponseList = new ArrayList<>();
             String status;
-            for (BankTransaction transaction : depositList) {
+            for (Transaction transaction : depositList) {
                 if (transaction.getStatus()) {
                     status = "CONFIRMED";
                 } else {
@@ -296,11 +296,11 @@ AccountService {
     public List<FindTransactionResponse> withdrawList(int accountNumber) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<BankTransaction> withdrawList = transactionDAO.withdrawTransactions(session, accountNumber);
+            List<Transaction> withdrawList = transactionDAO.withdrawTransactions(session, accountNumber);
 
             List<FindTransactionResponse> requestResponseList = new ArrayList<>();
             String status;
-            for (BankTransaction transaction : withdrawList) {
+            for (Transaction transaction : withdrawList) {
                 if (transaction.getStatus()) {
                     status = "CONFIRMED";
                 } else {
