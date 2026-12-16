@@ -1,8 +1,7 @@
 package org.example.dto.responses;
 
 import org.example.entities.Account;
-import org.example.enums.AccountStatus;
-import org.example.enums.AccountType;
+import org.example.enums.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 

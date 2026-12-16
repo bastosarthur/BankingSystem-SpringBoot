@@ -1,24 +1,14 @@
 package org.example.repositories;
 
 import org.example.entities.Transaction;
-import org.hibernate.Session;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import java.time.LocalDateTime;
-
 import org.springframework.stereotype.Repository;
-import jakarta.annotation.PostConstruct;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 
 @Repository
-public class TransactionDAO {
+public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
-    @PostConstruct
-    public void initialize() {
-        System.out.println("TransactionDAO initialized successfully");
-    }
+
 
 
 

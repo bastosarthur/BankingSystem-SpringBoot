@@ -73,17 +73,29 @@ public class AuditLogs {
     public static AuditLogs failure(Transaction transaction, PaymentRequest request, FailureReason reason) {
         AuditLogs log = new AuditLogs();
         if (transaction != null) {
-            log.transactionId = transaction.getId();
+            log.transactionId = transaction.getId() != null ? transaction.getId() : null;
             log.senderAccount = transaction.getSender() != null ? transaction.getSender().getAccountNumber() : null;
             log.recipientAccount =
                     transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber() : null;
-            log.amount = transaction.getAmount();
+            log.amount = transaction.getAmount() != null ? transaction.getAmount() : null;
             log.type = transaction.getType();
         }
         if (request != null) {
             log.paymentRequestId = request.getId();
             log.externalReference = request.getExternalReference();
         }
+        log.attemptResult = AttemptResult.FAILED;
+        log.failureReason = reason;
+        return log;
+    }
+
+    public static AuditLogs failure(Long senderAccount, Long recipientAccount, BigDecimal amount,
+                                    TransactionType type, FailureReason reason) {
+        AuditLogs log = new AuditLogs();
+        log.senderAccount = senderAccount;
+        log.recipientAccount = recipientAccount;
+        log.amount = amount;
+        log.type = type;
         log.attemptResult = AttemptResult.FAILED;
         log.failureReason = reason;
         return log;

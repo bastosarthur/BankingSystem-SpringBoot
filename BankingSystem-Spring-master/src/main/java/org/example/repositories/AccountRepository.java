@@ -24,6 +24,12 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     @Query("SELECT a FROM Account a WHERE a.cpf = :document OR a.cnpj = :document")
     Optional<Account> findByCpfOrCnpjForUpdate(@Param("document") String document);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM Account a WHERE a.accountNumber = :accountNumber")
+    Optional<Account> findByIdForUpdate(@Param("accountNumber") Long accountNumber);
+
     @Query("SELECT a FROM Account a WHERE a.cpf = :document OR a.cnpj = :document")
     Optional<Account> findByCpfOrCnpj(@Param("document") String document);
+
+
 }

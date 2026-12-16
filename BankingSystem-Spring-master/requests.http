@@ -24,11 +24,10 @@ Content-Type: application/json
 GET http://localhost:8080/accounts/balance?accountNumber=100029
 
 ### Deposit Request
-PUT http://localhost:8080/transactions/deposit
+POST http://localhost:8080/transactions/10000000/deposit
 Content-Type: application/json
 
 {
-  "accountNumber": 100029,
   "amount": 3000.00
 }
 

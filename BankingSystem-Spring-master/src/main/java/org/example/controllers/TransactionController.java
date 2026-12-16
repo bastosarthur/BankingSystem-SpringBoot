@@ -1,33 +1,44 @@
 package org.example.controllers;
 
+import jakarta.validation.constraints.*;
 import org.example.dto.requests.*;
 import org.example.dto.requests.CreateAccountRequest;
 import org.example.dto.responses.FindTransactionResponse;
+import org.example.dto.responses.TransactionResponse;
 import org.example.services.AccountService;
+import org.example.services.TransactionService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/transactions")
 public class TransactionController {
 
     private final AccountService accService;
+    private final TransactionService txService;
 
-    public TransactionController(AccountService accService) {
+    public TransactionController(AccountService accService, TransactionService txService) {
         this.accService = accService;
+        this.txService = txService;
     }
+
+
+    @PostMapping("/{accountNumber}/deposit")
+    public ResponseEntity<TransactionResponse> deposit(
+            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @RequestBody DepositRequest request) {
+
+        TransactionResponse response = txService.deposit(accountNumber, request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
     /*
-
-    @PutMapping("/deposit")
-    public ResponseEntity<?> deposit(@RequestBody DepositRequest request) {
-
-        int transactionId = accService.deposit(request.getAccountNumber(), request.getAmount());
-
-        return ResponseEntity.status(HttpStatus.OK).body(transactionId);
-    }
 
     @PutMapping("/withdraw")
     public ResponseEntity<?> withdraw(@RequestBody WithdrawRequest request) {
