@@ -1,0 +1,137 @@
+package org.example.entities;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import org.example.enums.*;
+import org.hibernate.annotations.*;
+import org.hibernate.generator.EventType;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = "audit_logs", schema = "banking")
+public class AuditLogs {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "log_id")
+    private Long logId;
+
+    @Column(name = "sender_account", updatable = false)
+    private Long senderAccount;
+
+    @Column(name = "recipient_account", updatable = false)
+    private Long recipientAccount;
+
+    @Column(name = "transaction_id", updatable = false)
+    private Long transactionId;
+
+    @Column(name = "payment_request_id", updatable = false)
+    private Long paymentRequestId;
+
+    @Column(name = "external_reference", updatable = false)
+    private UUID externalReference;
+
+    @Column(name = "amount", updatable = false)
+    private BigDecimal amount;
+
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "type", updatable = false)
+    private TransactionType type;
+
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "result", updatable = false, nullable = false)
+    private AttemptResult attemptResult;
+
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "failure_reason", updatable = false)
+    private FailureReason failureReason;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "date_time", updatable = false)
+    private LocalDateTime createdAt;
+
+    protected AuditLogs() {}
+
+    public static AuditLogs success(Transaction transaction, PaymentRequest request) {
+        AuditLogs log = new AuditLogs();
+        log.transactionId = transaction.getId();
+        log.senderAccount = transaction.getSender() != null ? transaction.getSender().getAccountNumber() : null;
+        log.recipientAccount = transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber() : null;
+        log.amount = transaction.getAmount();
+        log.type = transaction.getType();
+        log.attemptResult = AttemptResult.SUCCESS;
+        if (request != null) {
+            log.paymentRequestId = request.getId();
+            log.externalReference = request.getExternalReference();
+        }
+        return log;
+    }
+
+    public static AuditLogs failure(Transaction transaction, PaymentRequest request, FailureReason reason) {
+        AuditLogs log = new AuditLogs();
+        if (transaction != null) {
+            log.transactionId = transaction.getId();
+            log.senderAccount = transaction.getSender() != null ? transaction.getSender().getAccountNumber() : null;
+            log.recipientAccount =
+                    transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber() : null;
+            log.amount = transaction.getAmount();
+            log.type = transaction.getType();
+        }
+        if (request != null) {
+            log.paymentRequestId = request.getId();
+            log.externalReference = request.getExternalReference();
+        }
+        log.attemptResult = AttemptResult.FAILED;
+        log.failureReason = reason;
+        return log;
+    }
+
+    public Long getLogId() {
+        return logId;
+    }
+
+    public Long getSenderAccount() {
+        return senderAccount;
+    }
+
+    public Long getRecipientAccount() {
+        return recipientAccount;
+    }
+
+    public Long getTransactionId() {
+        return transactionId;
+    }
+
+    public Long getPaymentRequestId() {
+        return paymentRequestId;
+    }
+
+    public UUID getExternalReference() {
+        return externalReference;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public TransactionType getType() {
+        return type;
+    }
+
+    public AttemptResult getAttemptResult() {
+        return attemptResult;
+    }
+
+    public FailureReason getFailureReason() {
+        return failureReason;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+
+}
