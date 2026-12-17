@@ -43,15 +43,15 @@ public class TransactionService {
 
         Account account = accountRep.findByIdForUpdate(accountNumber)
                 .orElse(null);
-        Transaction transaction = new Transaction(
-                TransactionType.DEPOSIT, null, account, request.getAmount(),
-                TransactionStatus.PENDING);
         if (account == null) {
             logRepository.save(
                     AuditLogs.failure(null, accountNumber, request.getAmount(),
                     TransactionType.DEPOSIT, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
+        Transaction transaction = new Transaction(
+                TransactionType.DEPOSIT, null, account, request.getAmount(),
+                TransactionStatus.PENDING);
         account.setBalance(account.getBalance().add(request.getAmount()));
         transaction.setStatus(TransactionStatus.APPROVED);
         transaction.setCompletedAt(LocalDateTime.now());
@@ -67,15 +67,15 @@ public class TransactionService {
 
         Account account = accountRep.findByIdForUpdate(accountNumber)
                 .orElse(null);
-        Transaction transaction = new Transaction(
-                TransactionType.WITHDRAW, account, null, request.getAmount(),
-                TransactionStatus.PENDING);
         if (account == null) {
             logRepository.save(AuditLogs.failure(accountNumber, null, request.getAmount(),
                     TransactionType.WITHDRAW, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
-        if (account.getBalance().compareTo(request.getAmount()) <= 0) {
+        Transaction transaction = new Transaction(
+                TransactionType.WITHDRAW, account, null, request.getAmount(),
+                TransactionStatus.PENDING);
+        if (account.getBalance().compareTo(request.getAmount()) < 0) {
             transaction.setStatus(TransactionStatus.FAILED);
             transactionRep.save(transaction);
             logRepository.save(AuditLogs.failure(transaction, null, FailureReason.INSUFFICIENT_BALANCE));
