@@ -69,6 +69,9 @@ AccountService {
 
         Account account = accountRep.findByCpfOrCnpj(request.getDocument())
                 .orElseThrow(InvalidCredentialsException::new);
+        if (account.getStatus() == AccountStatus.CLOSED) {
+            throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_CLOSED);
+        }
         AccountCredentials credentials = credentialsRep.findById(account.getAccountNumber())
                 .orElseThrow(InvalidCredentialsException::new);
         String hashedPassword = credentials.getHashedPassword();

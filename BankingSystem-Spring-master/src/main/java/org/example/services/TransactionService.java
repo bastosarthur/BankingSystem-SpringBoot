@@ -38,7 +38,9 @@ public class TransactionService {
         System.out.println("TransactionService has been initialized successfully.");
     }
 
-    @Transactional(noRollbackFor = ResourceNotFoundException.class)
+    @Transactional(noRollbackFor = {
+            ResourceNotFoundException.class,
+            InvalidAccountStatusException.class})
     public TransactionResponse deposit(Long accountNumber, DepositRequest request) {
 
         Account account = accountRep.findByIdForUpdate(accountNumber)
@@ -48,6 +50,12 @@ public class TransactionService {
                     AuditLogs.failure(null, accountNumber, request.getAmount(),
                     TransactionType.DEPOSIT, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
+        }
+        if (account.getStatus() == AccountStatus.FROZEN) {
+            logRepository.save(
+                    AuditLogs.failure(null, accountNumber, request.getAmount(),
+                            TransactionType.DEPOSIT, FailureReason.ACCOUNT_FROZEN));
+            throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
         Transaction transaction = new Transaction(
                 TransactionType.DEPOSIT, null, account, request.getAmount(),
@@ -62,7 +70,10 @@ public class TransactionService {
         return new TransactionResponse(transaction);
     }
 
-    @Transactional(noRollbackFor = {InsufficientBalanceException.class, ResourceNotFoundException.class})
+    @Transactional(noRollbackFor = {
+            InsufficientBalanceException.class,
+            ResourceNotFoundException.class,
+            InvalidAccountStatusException.class})
     public TransactionResponse withdraw(Long accountNumber, WithdrawRequest request) {
 
         Account account = accountRep.findByIdForUpdate(accountNumber)
@@ -71,6 +82,12 @@ public class TransactionService {
             logRepository.save(AuditLogs.failure(accountNumber, null, request.getAmount(),
                     TransactionType.WITHDRAW, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
+        }
+        if (account.getStatus() == AccountStatus.FROZEN) {
+            logRepository.save(
+                    AuditLogs.failure(accountNumber, null, request.getAmount(),
+                            TransactionType.WITHDRAW, FailureReason.ACCOUNT_FROZEN));
+            throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
         Transaction transaction = new Transaction(
                 TransactionType.WITHDRAW, account, null, request.getAmount(),
