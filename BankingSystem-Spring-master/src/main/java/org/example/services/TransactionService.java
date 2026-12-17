@@ -20,14 +20,17 @@ public class TransactionService {
     private final AccountCredentialsRepository credentialsRep;
     private final TransactionRepository transactionRep;
     private final AuditLogsRepository logRepository;
+    private final LedgerRepository ledgerRep;
 
     public TransactionService(
             AccountRepository accountRep, AccountCredentialsRepository credentialsRep,
-            TransactionRepository transactionRep, AuditLogsRepository logRepository) {
+            TransactionRepository transactionRep, AuditLogsRepository logRepository,
+            LedgerRepository ledgerRep) {
         this.accountRep = accountRep;
         this.credentialsRep = credentialsRep;
         this.transactionRep = transactionRep;
         this.logRepository = logRepository;
+        this.ledgerRep = ledgerRep;
     }
 
     @PostConstruct
@@ -54,11 +57,12 @@ public class TransactionService {
         transaction.setCompletedAt(LocalDateTime.now());
         transactionRep.save(transaction);
         logRepository.save(AuditLogs.success(transaction, null));
+        ledgerRep.save(FinancialLedger.newEntry(transaction));
 
         return new TransactionResponse(transaction);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = {InsufficientBalanceException.class, ResourceNotFoundException.class})
     public TransactionResponse withdraw(Long accountNumber, WithdrawRequest request) {
 
         Account account = accountRep.findByIdForUpdate(accountNumber)
@@ -72,6 +76,8 @@ public class TransactionService {
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         if (account.getBalance().compareTo(request.getAmount()) <= 0) {
+            transaction.setStatus(TransactionStatus.FAILED);
+            transactionRep.save(transaction);
             logRepository.save(AuditLogs.failure(transaction, null, FailureReason.INSUFFICIENT_BALANCE));
             throw new InsufficientBalanceException();
         }
@@ -80,6 +86,7 @@ public class TransactionService {
         transaction.setCompletedAt(LocalDateTime.now());
         transactionRep.save(transaction);
         logRepository.save(AuditLogs.success(transaction, null));
+        ledgerRep.save(FinancialLedger.newEntry(transaction));
 
         return new TransactionResponse(transaction);
     }

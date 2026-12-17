@@ -28,7 +28,7 @@ POST http://localhost:8080/transactions/10000002/deposit
 Content-Type: application/json
 
 {
-  "amount": 3000.00
+  "amount": 10000.00
 }
 
 ### Withdraw Request
@@ -36,7 +36,7 @@ POST http://localhost:8080/transactions/10000002/withdraw
 Content-Type: application/json
 
 {
-  "amount": 1500.00
+  "amount": 50000.00
 }
 
 ### Find Transaction Request
