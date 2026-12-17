@@ -4,5 +4,6 @@ public enum TransactionStatus {
     PENDING,
     APPROVED,
     EXPIRED,
-    CANCELED
+    CANCELED,
+    FAILED
 }

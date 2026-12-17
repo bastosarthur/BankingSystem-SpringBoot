@@ -1,16 +1,15 @@
 package org.example.controllers;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.example.dto.requests.*;
-import org.example.dto.requests.CreateAccountRequest;
-import org.example.dto.responses.FindTransactionResponse;
-import org.example.dto.responses.TransactionResponse;
+import org.example.dto.responses.*;
 import org.example.services.AccountService;
 import org.example.services.TransactionService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -38,15 +37,18 @@ public class TransactionController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    /*
 
-    @PutMapping("/withdraw")
-    public ResponseEntity<?> withdraw(@RequestBody WithdrawRequest request) {
+    @PostMapping("/{accountNumber}/withdraw")
+    public ResponseEntity<TransactionResponse> withdraw(
+            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @RequestBody WithdrawRequest request) {
 
-        int transactionId = accService.withdraw(request.getAccountNumber(), request.getAmount());
+        TransactionResponse response = txService.withdraw(accountNumber, request);
 
-        return ResponseEntity.status(HttpStatus.OK).body(transactionId);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
+    /*
 
     @PostMapping("/find")
     public ResponseEntity<?> findTransaction(@RequestBody FindTransactionRequest request) {

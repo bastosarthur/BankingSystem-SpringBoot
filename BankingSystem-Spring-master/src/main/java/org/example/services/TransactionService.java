@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Service
@@ -56,35 +57,33 @@ public class TransactionService {
 
         return new TransactionResponse(transaction);
     }
-    /*
 
-    public int withdraw(int accountNumber, BigDecimal amount) {
+    @Transactional
+    public TransactionResponse withdraw(Long accountNumber, WithdrawRequest request) {
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            org.hibernate.Transaction transaction = session.beginTransaction();
-            try {
-                Account managedAccount = accDAO.findAccount(session, accountNumber);
-                if (managedAccount == null) {
-                    throw new AccountNotFoundException("Account not found.");
-                }
-                if (managedAccount.getBalance().compareTo(amount) < 0) {
-                    throw new InsufficientBalanceException("Insufficient balance");
-                }
-                managedAccount.setBalance(managedAccount.getBalance().subtract(amount));
-                Transaction BankTransaction = new Transaction("withdraw", managedAccount,
-                        null, amount, true);
-                int transactionId = transactionDAO.persistTransaction(session, BankTransaction);
-
-                transaction.commit();
-                return transactionId;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
+        Account account = accountRep.findByIdForUpdate(accountNumber)
+                .orElse(null);
+        Transaction transaction = new Transaction(
+                TransactionType.WITHDRAW, account, null, request.getAmount(),
+                TransactionStatus.PENDING);
+        if (account == null) {
+            logRepository.save(AuditLogs.failure(accountNumber, null, request.getAmount(),
+                    TransactionType.WITHDRAW, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
+            throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
+        if (account.getBalance().compareTo(request.getAmount()) <= 0) {
+            logRepository.save(AuditLogs.failure(transaction, null, FailureReason.INSUFFICIENT_BALANCE));
+            throw new InsufficientBalanceException();
+        }
+        account.setBalance(account.getBalance().subtract(request.getAmount()));
+        transaction.setStatus(TransactionStatus.APPROVED);
+        transaction.setCompletedAt(LocalDateTime.now());
+        transactionRep.save(transaction);
+        logRepository.save(AuditLogs.success(transaction, null));
+
+        return new TransactionResponse(transaction);
     }
+    /*
 
     public int transfer(int senderAccount, int recipientAccount, BigDecimal amount) {
 
