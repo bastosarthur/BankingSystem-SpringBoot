@@ -6,6 +6,8 @@ import org.example.enums.*;
 import org.example.exceptions.*;
 import org.example.repositories.*;
 import org.example.entities.*;
+import org.example.utility.RecipientIdentifier;
+import org.example.utility.TransferRequestUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
@@ -47,13 +49,13 @@ public class TransactionService {
                 .orElse(null);
         if (account == null) {
             logRepository.save(
-                    AuditLogs.failure(null, accountNumber, request.getAmount(),
+                    AuditLogs.failure(null, accountNumber.toString(), request.getAmount(),
                     TransactionType.DEPOSIT, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         if (account.getStatus() == AccountStatus.FROZEN) {
             logRepository.save(
-                    AuditLogs.failure(null, accountNumber, request.getAmount(),
+                    AuditLogs.failure(null, accountNumber.toString(), request.getAmount(),
                             TransactionType.DEPOSIT, FailureReason.ACCOUNT_FROZEN));
             throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
@@ -79,13 +81,13 @@ public class TransactionService {
         Account account = accountRep.findByIdForUpdate(accountNumber)
                 .orElse(null);
         if (account == null) {
-            logRepository.save(AuditLogs.failure(accountNumber, null, request.getAmount(),
+            logRepository.save(AuditLogs.failure(accountNumber.toString(), null, request.getAmount(),
                     TransactionType.WITHDRAW, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         if (account.getStatus() == AccountStatus.FROZEN) {
             logRepository.save(
-                    AuditLogs.failure(accountNumber, null, request.getAmount(),
+                    AuditLogs.failure(accountNumber.toString(), null, request.getAmount(),
                             TransactionType.WITHDRAW, FailureReason.ACCOUNT_FROZEN));
             throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
@@ -107,43 +109,55 @@ public class TransactionService {
 
         return new TransactionResponse(transaction);
     }
-    /*
 
-    public int transfer(int senderAccount, int recipientAccount, BigDecimal amount) {
+    @Transactional(noRollbackFor = {
+            ResourceNotFoundException.class,
+            RecipientNotFoundException.class,
+            InsufficientBalanceException.class
+            })
+    public TransactionResponse transfer(Long senderAccount, TransferRequest request) {
 
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            org.hibernate.Transaction transaction = session.beginTransaction();
-            try {
-                if (senderAccount == recipientAccount) {
-                    throw new SameAccountTransferException("Transfer to the same account.");
-                }
-                Account managedSender = accDAO.findAccount(session, senderAccount);
-                if (managedSender == null) {
-                    throw new AccountNotFoundException("Sender account not found.");
-                }
-                if (managedSender.getBalance().compareTo(amount) < 0) {
-                    throw new InsufficientBalanceException("Insufficient balance.");
-                }
-                managedSender.setBalance(managedSender.getBalance().subtract(amount));
-                int successReceiver = transactionDAO.updateRecipient(session, recipientAccount, amount);
-                if (successReceiver != 1) {
-                    throw new RecipientNotFoundException("Recipient account not found.");
-                }
-                Account receiver = session.getReference(Account.class, recipientAccount);
-                Transaction newTransaction = new Transaction("transfer", managedSender, receiver,
-                        amount, true);
-                int transactionId = transactionDAO.persistTransaction(session, newTransaction);
-
-                transaction.commit();
-                return transactionId;
-            } catch (RuntimeException exception) {
-                if (transaction.isActive()) {
-                    transaction.rollback();
-                }
-                throw exception;
-            }
+        Account sender = accountRep.findByIdForUpdate(senderAccount)
+                .orElse(null);
+        RecipientIdentifier identifier = TransferRequestUtils.extractRecipient(request);
+        if (sender == null) {
+            logRepository.save(
+                    AuditLogs.failure(senderAccount.toString(), identifier.getValue(),
+                            request.getAmount(), TransactionType.TRANSFER, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
+            throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
+        Account recipient = switch (identifier.type()) {
+            case ACCOUNT_NUMBER -> accountRep.findByIdForUpdate(request.getRecipientAccount()).orElse(null);
+            case PHONE          -> accountRep.findByEmailOrPhoneForUpdate(request.getRecipientPhone()).orElse(null);
+            case EMAIL          -> accountRep.findByEmailOrPhoneForUpdate(request.getRecipientEmail()).orElse(null);
+            case DOCUMENT       -> accountRep.findByCpfOrCnpjForUpdate(request.getRecipientDocument()).orElse(null);
+        };
+        Transaction transaction = new Transaction(TransactionType.TRANSFER, sender, null,
+                request.getAmount(), TransactionStatus.PENDING);
+        if (recipient == null) {
+            transaction.setStatus(TransactionStatus.FAILED);
+            logRepository.save(
+                    AuditLogs.failure(sender.getAccountNumber().toString(), identifier.getValue(),
+                            request.getAmount(), TransactionType.TRANSFER, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
+            throw new RecipientNotFoundException();
+        }
+        transaction.setRecipient(recipient);
+        if (sender.getBalance().compareTo(request.getAmount()) < 0) {
+            transaction.setStatus(TransactionStatus.FAILED);
+            transactionRep.save(transaction);
+            logRepository.save(
+                    AuditLogs.failure(transaction, null, FailureReason.INSUFFICIENT_BALANCE));
+            throw new InsufficientBalanceException();
+        }
+        sender.setBalance(sender.getBalance().subtract(request.getAmount()));
+        recipient.setBalance(recipient.getBalance().add(request.getAmount()));
+        transaction.setStatus(TransactionStatus.APPROVED);
+        transaction.setCompletedAt(LocalDateTime.now());
+        transactionRep.save(transaction);
+        ledgerRep.save(FinancialLedger.newEntry(transaction));
+        logRepository.save(AuditLogs.success(transaction, null));
+
+        return new TransactionResponse(transaction);
     }
 
-     */
 }

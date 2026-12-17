@@ -22,8 +22,7 @@ public class CreateAccountRequest {
     @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ErrorMessages.INVALID_PHONE_FORMAT_MESSAGE)
     private String phone;
 
-    @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
-    @Pattern(regexp = ValidationPatterns.ACCOUNT_TYPE_REGEX, message = ErrorMessages.INVALID_ACCOUNT_TYPE)
+    @NotNull(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
     private AccountType type;
 
     @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)

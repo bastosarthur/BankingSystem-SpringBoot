@@ -20,10 +20,10 @@ public class AuditLogs {
     private Long logId;
 
     @Column(name = "sender_account", updatable = false)
-    private Long senderAccount;
+    private String senderAccount;
 
     @Column(name = "recipient_account", updatable = false)
-    private Long recipientAccount;
+    private String recipientAccount;
 
     @Column(name = "transaction_id", updatable = false)
     private Long transactionId;
@@ -58,8 +58,10 @@ public class AuditLogs {
     public static AuditLogs success(Transaction transaction, PaymentRequest request) {
         AuditLogs log = new AuditLogs();
         log.transactionId = transaction.getId();
-        log.senderAccount = transaction.getSender() != null ? transaction.getSender().getAccountNumber() : null;
-        log.recipientAccount = transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber() : null;
+        log.senderAccount =
+                transaction.getSender() != null ? transaction.getSender().getAccountNumber().toString() : null;
+        log.recipientAccount =
+                transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber().toString() : null;
         log.amount = transaction.getAmount();
         log.type = transaction.getType();
         log.attemptResult = AttemptResult.SUCCESS;
@@ -74,9 +76,10 @@ public class AuditLogs {
         AuditLogs log = new AuditLogs();
         if (transaction != null) {
             log.transactionId = transaction.getId() != null ? transaction.getId() : null;
-            log.senderAccount = transaction.getSender() != null ? transaction.getSender().getAccountNumber() : null;
+            log.senderAccount =
+                    transaction.getSender() != null ? transaction.getSender().getAccountNumber().toString() : null;
             log.recipientAccount =
-                    transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber() : null;
+                    transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber().toString() : null;
             log.amount = transaction.getAmount() != null ? transaction.getAmount() : null;
             log.type = transaction.getType();
         }
@@ -89,7 +92,7 @@ public class AuditLogs {
         return log;
     }
 
-    public static AuditLogs failure(Long senderAccount, Long recipientAccount, BigDecimal amount,
+    public static AuditLogs failure(String senderAccount, String recipientAccount, BigDecimal amount,
                                     TransactionType type, FailureReason reason) {
         AuditLogs log = new AuditLogs();
         log.senderAccount = senderAccount;
@@ -105,11 +108,11 @@ public class AuditLogs {
         return logId;
     }
 
-    public Long getSenderAccount() {
+    public String getSenderAccount() {
         return senderAccount;
     }
 
-    public Long getRecipientAccount() {
+    public String getRecipientAccount() {
         return recipientAccount;
     }
 

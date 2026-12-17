@@ -48,6 +48,16 @@ public class TransactionController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
+    @PostMapping("/{accountNumber}/transfer")
+    public ResponseEntity<TransactionResponse> transfer(
+            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @RequestBody TransferRequest request) {
+
+        TransactionResponse response = txService.transfer(accountNumber, request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
     /*
 
     @PostMapping("/find")
@@ -67,16 +77,6 @@ public class TransactionController {
         return ResponseEntity.status(HttpStatus.OK).body(requestResponseList);
     }
 
-    @PutMapping("/transfer")
-    public ResponseEntity<?> transfer(@RequestBody TransferRequest request) {
-
-        int transferId = accService.transfer(
-                request.getSenderAccount(),
-                request.getRecipientAccount(),
-                request.getAmount());
-
-        return ResponseEntity.status(HttpStatus.OK).body(transferId);
-    }
 
     @PostMapping("/find/date")
     public ResponseEntity<?> transactionsByDateList(

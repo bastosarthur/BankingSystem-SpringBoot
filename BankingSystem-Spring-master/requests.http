@@ -3,12 +3,12 @@ POST http://localhost:8080/accounts/register
 Content-Type: application/json
 
 {
-  "name": "Arthur Rocha",
-  "document": "10716611406",
-  "email": "arthurbastosr@gmail.com",
-  "phone": "81981355792",
+  "name": "Vaneide Nascimento",
+  "document": "50829815449",
+  "email": "vaneide@gmail.com",
+  "phone": "81995743818",
   "type": "PERSON",
-  "password": "Arthur123*"
+  "password": "Vaneide123*"
 }
 
 ### Account Login
@@ -36,7 +36,7 @@ POST http://localhost:8080/transactions/10000002/withdraw
 Content-Type: application/json
 
 {
-  "amount": 50000.00
+  "amount": 15000.00
 }
 
 ### Find Transaction Request
@@ -46,13 +46,12 @@ GET http://localhost:8080/transactions?accountNumber=100029&transactionId=152
 GET http://localhost:8080/transactions/100029
 
 ### Transfer Request
-PUT http://localhost:8080/transactions/transfer
+POST http://localhost:8080/transactions/10000002/transfer
 Content-Type: application/json
 
 {
-  "senderAccount": 100029,
-  "recipientAccount": 100016,
-  "amount": 500.00
+  "recipientEmail": "vaneide@gmail.com",
+  "amount": 5000.00
 }
 
 ### Transactions By Date Request
