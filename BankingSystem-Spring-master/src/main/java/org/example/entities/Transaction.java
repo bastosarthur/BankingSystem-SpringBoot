@@ -71,6 +71,7 @@ public class Transaction {
         this.status = status;
     }
 
+    // Payment Requests
     public Transaction(TransactionType type, Account sender, Account recipient, BigDecimal amount,
                        TransactionStatus status, PaymentMethod paymentMethod) {
         this.type = type;
@@ -155,7 +156,6 @@ public class Transaction {
 
     public void addPaymentRequestList(PaymentRequest newPaymentRequest) {
         paymentRequestsList.add(newPaymentRequest);
-        newPaymentRequest.setTransaction(this);
     }
 
     public PaymentRequest getCompletedPayRequest() {

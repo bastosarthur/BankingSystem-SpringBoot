@@ -54,6 +54,16 @@ Content-Type: application/json
   "amount": 5000.00
 }
 
+### New External PaymentRequest
+POST http://localhost:8080/api/payments/10000002/new
+Content-Type: application/json
+
+{
+  "externalReference": "f47ac10b-58cc-4372-a567-0e02b2c3d475",
+  "paymentMethod": "PIX",
+  "amount": 22000.00
+}
+
 ### Transactions By Date Request
 GET http://localhost:8080/transactions/100029/2026-11-29
 
@@ -65,3 +75,6 @@ GET http://localhost:8080/transactions/withdraws/100029
 
 ### AccountList by Balance
 GET http://localhost:8080/accounts?balance=100
+
+
+

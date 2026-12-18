@@ -4,5 +4,6 @@ public enum TransactionType {
     DEPOSIT,
     WITHDRAW,
     TRANSFER,
-    PAYMENT
+    PAYMENT,
+    PAYMENT_REQUEST
 }

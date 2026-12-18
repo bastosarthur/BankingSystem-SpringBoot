@@ -30,7 +30,7 @@ public class TransactionController {
     @PostMapping("/{accountNumber}/deposit")
     public ResponseEntity<TransactionResponse> deposit(
             @PathVariable @Min(value = 10000000) Long accountNumber,
-            @RequestBody DepositRequest request) {
+            @Valid @RequestBody DepositRequest request) {
 
         TransactionResponse response = txService.deposit(accountNumber, request);
 
@@ -41,7 +41,7 @@ public class TransactionController {
     @PostMapping("/{accountNumber}/withdraw")
     public ResponseEntity<TransactionResponse> withdraw(
             @PathVariable @Min(value = 10000000) Long accountNumber,
-            @RequestBody WithdrawRequest request) {
+            @Valid @RequestBody WithdrawRequest request) {
 
         TransactionResponse response = txService.withdraw(accountNumber, request);
 
@@ -51,7 +51,7 @@ public class TransactionController {
     @PostMapping("/{accountNumber}/transfer")
     public ResponseEntity<TransactionResponse> transfer(
             @PathVariable @Min(value = 10000000) Long accountNumber,
-            @RequestBody TransferRequest request) {
+            @Valid @RequestBody TransferRequest request) {
 
         TransactionResponse response = txService.transfer(accountNumber, request);
 

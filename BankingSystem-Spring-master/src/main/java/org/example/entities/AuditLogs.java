@@ -104,6 +104,20 @@ public class AuditLogs {
         return log;
     }
 
+    // For External Payment Requests
+    public static AuditLogs failure(String senderAccount, String recipientAccount, BigDecimal amount,
+                                    TransactionType type, FailureReason reason, UUID externalReference) {
+        AuditLogs log = new AuditLogs();
+        log.senderAccount = senderAccount;
+        log.recipientAccount = recipientAccount;
+        log.amount = amount;
+        log.type = type;
+        log.attemptResult = AttemptResult.FAILED;
+        log.failureReason = reason;
+        log.externalReference = externalReference;
+        return log;
+    }
+
     public Long getLogId() {
         return logId;
     }

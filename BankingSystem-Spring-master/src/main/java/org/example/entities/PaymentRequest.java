@@ -1,6 +1,7 @@
 package org.example.entities;
 
 import jakarta.persistence.*;
+import org.example.dto.records.NewPaymentRequest;
 import org.example.enums.*;
 import org.hibernate.annotations.*;
 import org.hibernate.generator.EventType;
@@ -63,15 +64,24 @@ public class PaymentRequest {
 
     protected PaymentRequest() {}
 
-    public PaymentRequest(UUID externalReference, Account recipient, PaymentMethod paymentMethod,
-                          BigDecimal amount, String paymentCode, Transaction transaction,
-                          PaymentRequestStatus status) {
+    public PaymentRequest(UUID externalReference, Account sender, Account recipient, PaymentMethod paymentMethod,
+                          BigDecimal amount, Transaction transaction, PaymentRequestStatus status) {
         this.externalReference = externalReference;
+        this.sender = sender;
         this.recipient = recipient;
         this.paymentMethod = paymentMethod;
         this.amount = amount;
-        this.paymentCode = paymentCode;
         this.transaction = transaction;
+        this.status = status;
+    }
+
+    public PaymentRequest(UUID externalReference, Account sender, Account recipient, PaymentMethod paymentMethod,
+                          BigDecimal amount, PaymentRequestStatus status) {
+        this.externalReference = externalReference;
+        this.sender = sender;
+        this.recipient = recipient;
+        this.paymentMethod = paymentMethod;
+        this.amount = amount;
         this.status = status;
     }
 
