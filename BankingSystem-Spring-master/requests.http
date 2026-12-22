@@ -64,6 +64,16 @@ Content-Type: application/json
   "amount": 10000.00
 }
 
+### Card Payment
+POST http://localhost:8080/transactions/10000001/cardpayment
+Content-Type: application/json
+
+{
+  "externalReference": "3f8a7c12-9b4e-4d21-8a6f-5c2e1b9d4a06",
+  "cardNumber": "4153016050517120",
+  "amount": 200000.00
+}
+
 ### Transactions By Date Request
 GET http://localhost:8080/transactions/100029/2026-11-29
 

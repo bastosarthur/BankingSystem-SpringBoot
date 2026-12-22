@@ -57,7 +57,7 @@ public class BankTreasuryService {
                 treasury.getOvernightInvestment(), TransactionStatus.APPROVED);
         transactionRep.save(transaction);
         ledgerRep.save(FinancialLedger.newEntry(transaction));
-        logRep.save(AuditLogs.success(transaction, null));
+        logRep.save(AuditLogs.success(transaction, null, null));
     }
 
     @Scheduled(cron = "${treasury.return.cron}", zone = "America/Recife")
@@ -85,7 +85,7 @@ public class BankTreasuryService {
         Transaction transaction = new Transaction(TransactionType.OVERNIGHT_PROFIT, externalInvestmentAccount,
                 revenueAccount, profit, TransactionStatus.APPROVED);
         transactionRep.save(transaction);
-        logRep.save(AuditLogs.success(transaction, null));
+        logRep.save(AuditLogs.success(transaction, null, null));
         ledgerRep.save(FinancialLedger.newEntry(transaction));
         externalInvestmentAccount.setBalance(BigDecimal.ZERO);
         BankTreasury treasury = bankRep.findByIdForUpdate();
@@ -96,7 +96,7 @@ public class BankTreasuryService {
                 TransactionType.OVERNIGHT_REDEMPTION, externalInvestmentAccount, null,
                 investmentPrincipal, TransactionStatus.APPROVED);
         transactionRep.save(principalRedemption);
-        logRep.save(AuditLogs.success(principalRedemption, null));
+        logRep.save(AuditLogs.success(principalRedemption, null, null));
         ledgerRep.save(FinancialLedger.newEntry(principalRedemption));
 
     }

@@ -18,7 +18,7 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     boolean existsByCpfOrCnpj(String cpf, String cnpj);
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByPhoneIgnoreCase(String phone);
-    boolean existsByCreditCard(String number);
+    boolean existsByCardNumber(String number);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT a FROM Account a WHERE a.cpf = :document OR a.cnpj = :document")
@@ -38,6 +38,13 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
     @Query("SELECT a FROM Account a WHERE a.cpf = :document OR a.cnpj = :document")
     Optional<Account> findByCpfOrCnpj(@Param("document") String document);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT a FROM Account a
+            WHERE a.cardNumber = :number
+            """)
+    Optional<Account> findByCardNumberForUpdate(@Param("number") String number);
     
     
 

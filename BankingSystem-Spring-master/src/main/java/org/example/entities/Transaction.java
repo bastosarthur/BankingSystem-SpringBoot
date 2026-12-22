@@ -52,6 +52,9 @@ public class Transaction {
     @Column(name = "payment_method")
     private PaymentMethod paymentMethod;
 
+    @Column(name = "card_number", length = 16)
+    private String cardNumber;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pay_request_id")
     private PaymentRequest completedPayRequest;
@@ -71,7 +74,7 @@ public class Transaction {
         this.status = status;
     }
 
-    // Payment Requests
+    // Payments / Payment Requests
     public Transaction(TransactionType type, Account sender, Account recipient, BigDecimal amount,
                        TransactionStatus status, PaymentMethod paymentMethod) {
         this.type = type;
@@ -80,7 +83,12 @@ public class Transaction {
         this.amount = amount;
         this.status = status;
         this.paymentMethod = paymentMethod;
+        if (PaymentMethod.CARD.equals(paymentMethod)) {
+            this.cardNumber = sender.getCardNumber();
+        }
     }
+
+
 
     public Long getId() {
         return id;
@@ -100,6 +108,14 @@ public class Transaction {
 
     public Account getSender() {
         return sender;
+    }
+
+    public String getCardNumber() {
+        return cardNumber;
+    }
+
+    public void setCardNumber(String newCardNumber) {
+        this.cardNumber = newCardNumber;
     }
 
     public void setSender(Account newSender) {

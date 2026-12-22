@@ -2,6 +2,7 @@ package org.example.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import org.example.dto.records.CardPayment;
 import org.example.dto.requests.*;
 import org.example.dto.responses.*;
 import org.example.services.AccountService;
@@ -54,6 +55,16 @@ public class TransactionController {
             @Valid @RequestBody TransferRequest request) {
 
         TransactionResponse response = txService.transfer(accountNumber, request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/{accountNumber}/cardpayment")
+    public ResponseEntity<TransactionResponse> cardPayment(
+            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @Valid @RequestBody CardPayment request) {
+
+        TransactionResponse response = txService.newCardPayment(accountNumber, request);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

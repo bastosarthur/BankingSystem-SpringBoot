@@ -14,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
         "recipientAccount",
         "status",
         "amount",
+        "cardNumber",
         "createdAt",
         "completedAt",
         "paymentMethod",
@@ -27,6 +28,7 @@ public class TransactionResponse {
     private Long senderAccount;
     private Long recipientAccount;
     private BigDecimal amount;
+    private String cardNumber;
     private TransactionStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime completedAt;
@@ -39,6 +41,7 @@ public class TransactionResponse {
         this.senderAccount = tx.getSender() != null ? tx.getSender().getAccountNumber() : null;
         this.recipientAccount = tx.getRecipient() != null ? tx.getRecipient().getAccountNumber() : null;
         this.amount = tx.getAmount();
+        this.cardNumber = tx.getCardNumber() != null ? tx.getCardNumber() : null;
         this.status = tx.getStatus();
         this.createdAt = tx.getCreatedAt();
         this.completedAt = tx.getCompletedAt() != null ? tx.getCompletedAt() : null;
@@ -84,6 +87,14 @@ public class TransactionResponse {
 
     public void setAmount(BigDecimal newAmount) {
         this.amount = newAmount;
+    }
+
+    public String getCardNumber() {
+        return cardNumber;
+    }
+
+    public void setCardNumber(String newCardNumber) {
+        this.cardNumber = newCardNumber;
     }
 
     public TransactionStatus getStatus() {

@@ -32,5 +32,9 @@ public class ErrorMessages {
     public static final String INVALID_ACCOUNT_TYPE = "Invalid account type.";
     public static final String UNIQUE_RECIPIENT_TRANSFER =
             "Exactly one recipient identifier (phone, email, or account) must be provided.";
+    public static final String INVALID_TRANSACTION_TYPE = "Invalid transaction type.";
+    public static final String INVALID_CARD_FORMAT = "Invalid card number format.";
+    public static final String INVALID_CARD_NUMBER = "Invalid card number.";
+    public static final String UNAUTHORIZED = "Payment declined.";
 
 }

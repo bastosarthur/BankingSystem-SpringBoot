@@ -46,8 +46,8 @@ public class Account {
     @Column(name = "balance", nullable = false)
     private BigDecimal balance = BigDecimal.ZERO;
 
-    @Column(name = "credit_card", length = 16, unique = true)
-    private String creditCard;
+    @Column(name = "card_number", length = 16, unique = true)
+    private String cardNumber;
 
     @Generated(event = EventType.INSERT)
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -63,13 +63,13 @@ public class Account {
     protected Account() {}
 
     public Account(AccountType type, AccountStatus status, String document, String name,
-                   String email, String phone, String creditCard) {
+                   String email, String phone, String cardNumber) {
         this.type = type;
         this.status = status;
         this.name = name;
         this.email = email;
         this.phone = phone;
-        this.creditCard = creditCard;
+        this.cardNumber = cardNumber;
 
         if (type == AccountType.PERSON) {
             this.cpf = document;
@@ -126,12 +126,12 @@ public class Account {
         this.balance = newBalance;
     }
 
-    public String getCreditCard() {
-        return creditCard;
+    public String getCardNumber() {
+        return cardNumber;
     }
 
-    public void setCreditCard(String newCreditCard) {
-        this.creditCard = newCreditCard;
+    public void setCardNumber(String newCardNumber) {
+        this.cardNumber = newCardNumber;
     }
 
     public LocalDateTime getCreatedAt() {

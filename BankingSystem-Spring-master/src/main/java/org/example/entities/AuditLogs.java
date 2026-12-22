@@ -34,6 +34,9 @@ public class AuditLogs {
     @Column(name = "external_reference", updatable = false)
     private UUID externalReference;
 
+    @Column(name = "card_number", updatable = false)
+    private String cardNumber;
+
     @Column(name = "amount", updatable = false)
     private BigDecimal amount;
 
@@ -55,7 +58,7 @@ public class AuditLogs {
 
     protected AuditLogs() {}
 
-    public static AuditLogs success(Transaction transaction, PaymentRequest request) {
+    public static AuditLogs success(Transaction transaction, PaymentRequest request, UUID externalReference) {
         AuditLogs log = new AuditLogs();
         log.transactionId = transaction.getId();
         log.senderAccount =
@@ -68,6 +71,10 @@ public class AuditLogs {
         if (request != null) {
             log.paymentRequestId = request.getId();
             log.externalReference = request.getExternalReference();
+        }
+        if (TransactionType.CARD_PAYMENT.equals(transaction.getType())) {
+            log.cardNumber = transaction.getCardNumber();
+            log.externalReference = externalReference;
         }
         return log;
     }
@@ -89,7 +96,8 @@ public class AuditLogs {
         return log;
     }
 
-    public static AuditLogs failure(Transaction transaction, PaymentRequest request, FailureReason reason) {
+    public static AuditLogs failure(Transaction transaction, PaymentRequest request, FailureReason reason,
+                                    UUID externalReference) {
         AuditLogs log = new AuditLogs();
         if (transaction != null) {
             log.transactionId = transaction.getId() != null ? transaction.getId() : null;
@@ -99,6 +107,10 @@ public class AuditLogs {
                     transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber().toString() : null;
             log.amount = transaction.getAmount() != null ? transaction.getAmount() : null;
             log.type = transaction.getType();
+            if (TransactionType.CARD_PAYMENT.equals(transaction.getType())) {
+                log.cardNumber = transaction.getCardNumber();
+                log.externalReference = externalReference;
+            }
         }
         if (request != null) {
             log.paymentRequestId = request.getId();

@@ -45,7 +45,7 @@ public class CardNumberGenerator {
             sb.append(checkDigit);
             cardNumber = sb.toString();
 
-        } while (accountRep.existsByCreditCard(cardNumber));
+        } while (accountRep.existsByCardNumber(cardNumber));
 
         return cardNumber;
     }

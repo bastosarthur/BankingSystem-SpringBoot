@@ -27,7 +27,7 @@ public class AccountCreationResponse {
     public AccountCreationResponse(Account account) {
         this.accountNumber = account.getAccountNumber();
         this.document = account.getType() == AccountType.PERSON ? account.getCpf() : account.getCnpj();
-        this.cardNumber = account.getCreditCard();
+        this.cardNumber = account.getCardNumber();
         this.balance = account.getBalance();
         this.status = account.getStatus();
     }

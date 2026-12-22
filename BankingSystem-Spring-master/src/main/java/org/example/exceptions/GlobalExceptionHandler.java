@@ -80,4 +80,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleInvalidInvestmentAmount(InvalidInvestmentAmountException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
     }
+
+    @ExceptionHandler(InvalidCardNumberException.class)
+    public ResponseEntity<String> handleInvalidCardNumber(InvalidCardNumberException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(UnauthorizedCardPaymentException.class)
+    public ResponseEntity<String> handleUnauthorizedCardPayment(UnauthorizedCardPaymentException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(exception.getMessage());
+    }
 }
