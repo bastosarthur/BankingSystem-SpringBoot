@@ -1,49 +1,39 @@
-# Maven
+# Maven & Java build output
 target/
+*.class
+*.jar
+*.war
+*.ear
 !.mvn/wrapper/maven-wrapper.jar
-
-# Kotlin
-.kotlin/
 
 # IntelliJ IDEA
 .idea/
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/usage.statistics.xml
-.idea/shelf/
-*.iws
 *.iml
+*.iws
 *.ipr
+out/
 
-# Environment variables and local secrets
+# Environment variables & local Spring configs
 .env
 .env.*
 !.env.example
+**/application-local.*
+**/application-dev.*
+**/application-secret.*
 
-# Eclipse
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# HTTP test scratch files & client environments
+*.http
+!*.example.http
+http-client.env.json
+http-client.private.env.json
 
-# NetBeans
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-
-# VS Code
-.vscode/
+# Logs & JVM crash dumps
+logs/
+*.log
+hs_err_pid*
+replay_pid*
 
 # Operating system files
 .DS_Store
-Thumbs.d
+Thumbs.db
+Desktop.ini
