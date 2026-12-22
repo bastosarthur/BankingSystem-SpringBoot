@@ -61,6 +61,8 @@ public class PaymentRequestService {
         payRequest.setPaymentCode(paymentCode);
         requestRep.save(payRequest);
         transaction.addPaymentRequestList(payRequest);
+        logRepository.save(
+                AuditLogs.pending(transaction, payRequest));
         return new PaymentWebHookUpdate(payRequest);
     }
 

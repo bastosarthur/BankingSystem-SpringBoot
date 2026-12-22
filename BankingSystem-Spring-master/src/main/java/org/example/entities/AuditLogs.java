@@ -72,6 +72,23 @@ public class AuditLogs {
         return log;
     }
 
+    public static AuditLogs pending(Transaction transaction, PaymentRequest request) {
+        AuditLogs log = new AuditLogs();
+        log.transactionId = transaction.getId();
+        log.senderAccount =
+                transaction.getSender() != null ? transaction.getSender().getAccountNumber().toString() : null;
+        log.recipientAccount =
+                transaction.getRecipient() != null ? transaction.getRecipient().getAccountNumber().toString() : null;
+        log.amount = transaction.getAmount();
+        log.type = transaction.getType();
+        log.attemptResult = AttemptResult.PENDING;
+        if (request != null) {
+            log.paymentRequestId = request.getId();
+            log.externalReference = request.getExternalReference();
+        }
+        return log;
+    }
+
     public static AuditLogs failure(Transaction transaction, PaymentRequest request, FailureReason reason) {
         AuditLogs log = new AuditLogs();
         if (transaction != null) {

@@ -136,6 +136,7 @@ public class TransactionService {
                 request.getAmount(), TransactionStatus.PENDING);
         if (recipient == null) {
             transaction.setStatus(TransactionStatus.FAILED);
+            transactionRep.save(transaction);
             logRepository.save(
                     AuditLogs.failure(sender.getAccountNumber().toString(), identifier.getValue(),
                             request.getAmount(), TransactionType.TRANSFER, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
