@@ -61,7 +61,7 @@ AccountService {
     @Transactional(readOnly = true)
     public LoginResponse accountLogin(LoginRequest request) {
 
-        Account account = accountRep.findByCpfOrCnpj(request.getDocument())
+        Account account = accountRep.findByCpfOrCnpj(request.document())
                 .orElseThrow(InvalidCredentialsException::new);
         if (account.getStatus() == AccountStatus.CLOSED) {
             throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_CLOSED);
@@ -69,7 +69,7 @@ AccountService {
         AccountCredentials credentials = credentialsRep.findById(account.getAccountNumber())
                 .orElseThrow(InvalidCredentialsException::new);
         String hashedPassword = credentials.getHashedPassword();
-        if (!BCrypt.checkpw(request.getPassword(), hashedPassword)) {
+        if (!BCrypt.checkpw(request.password(), hashedPassword)) {
             throw new InvalidCredentialsException();
         }
         return new LoginResponse(account);

@@ -21,7 +21,8 @@ public class AccountController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> createAccount(@Valid @RequestBody CreateAccountRequest request) {
+    public ResponseEntity<AccountCreationResponse> createAccount(
+            @Valid @RequestBody CreateAccountRequest request) {
 
         AccountCreationResponse response = accService.createAccount(request);
 
@@ -30,7 +31,7 @@ public class AccountController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<?> accountLogin(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> accountLogin(@Valid @RequestBody LoginRequest request) {
 
         LoginResponse response = accService.accountLogin(request);
 
