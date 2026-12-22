@@ -58,55 +58,27 @@ public class FinancialLedger {
         return entryId;
     }
 
-    public void setEntryId(Long entryId) {
-        this.entryId = entryId;
-    }
-
     public Transaction getTransaction() {
         return transaction;
-    }
-
-    public void setTransaction(Transaction transaction) {
-        this.transaction = transaction;
     }
 
     public TransactionType getType() {
         return type;
     }
 
-    public void setType(TransactionType type) {
-        this.type = type;
-    }
-
     public Account getSender() {
         return sender;
-    }
-
-    public void setSender(Account sender) {
-        this.sender = sender;
     }
 
     public Account getRecipient() {
         return recipient;
     }
 
-    public void setRecipient(Account recipient) {
-        this.recipient = recipient;
-    }
-
     public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(BigDecimal amount) {
-        this.amount = amount;
-    }
-
     public LocalDateTime getDateTime() {
         return dateTime;
-    }
-
-    public void setDateTime(LocalDateTime dateTime) {
-        this.dateTime = dateTime;
     }
 }

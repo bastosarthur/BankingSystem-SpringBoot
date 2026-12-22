@@ -17,20 +17,21 @@ public final class PaymentCodeGenerator {
     public static String generate(
             PaymentMethod method,
             BigDecimal amount,
-            Long paymentRequestId,
+            UUID externalReference,
             Long recipientAccount
     ) {
         return switch (method) {
-            case PIX -> generatePixCode(amount, paymentRequestId, recipientAccount);
-            case BOLETO -> generateBoletoLine(amount, paymentRequestId, recipientAccount);
+            case PIX -> generatePixCode(amount, externalReference, recipientAccount);
+            case BOLETO -> generateBoletoLine(amount, externalReference, recipientAccount);
             default -> throw new IllegalArgumentException("Payment code generation not supported for method: " + method);
         };
     }
 
-    // Pix "Copia e Cola": embeds recipientAccount in the key/merchant section and paymentRequestId in field 62 (txId)
-    private static String generatePixCode(BigDecimal amount, Long paymentRequestId, Long recipientAccount) {
+    // Pix "Copia e Cola": embeds recipientAccount and externalReference (without hyphens) in field 62 (txId)
+    private static String generatePixCode(BigDecimal amount, UUID externalReference, Long recipientAccount) {
         String formattedAmount = amount.setScale(2, RoundingMode.HALF_UP).toPlainString();
-        String txId = "PR" + paymentRequestId; // e.g., PR42
+        // Remove hífens para ficar alfanumérico e limita a 25 chars (padrão seguro de txId)
+        String txId = externalReference.toString().replace("-", "").substring(0, 25);
         String recipientStr = String.valueOf(recipientAccount);
         String crcPlaceholder = String.format("%04X", RANDOM.nextInt(0x10000));
 
@@ -44,19 +45,21 @@ public final class PaymentCodeGenerator {
                 + "6304" + crcPlaceholder;
     }
 
-    // Boleto "Linha Digitável": keeps the 47-digit format, embedding recipientAccount and paymentRequestId
-    private static String generateBoletoLine(BigDecimal amount, Long paymentRequestId, Long recipientAccount) {
+    // Boleto "Linha Digitável": keeps the 47-digit numeric format, embedding recipientAccount and a numeric slice of externalReference
+    private static String generateBoletoLine(BigDecimal amount, UUID externalReference, Long recipientAccount) {
         long cents = amount.multiply(BigDecimal.valueOf(100)).longValueExact();
         String recipientPart = String.format("%08d", recipientAccount % 100_000_000L);
-        String requestIdPart = String.format("%010d", paymentRequestId % 10_000_000_000L);
 
-        // Uses last 10 digits for cents, embeds recipientAccount & paymentRequestId across the middle blocks
+        // Converte os bits mais significativos do UUID em um número positivo de 10 dígitos
+        long refNumeric = externalReference.getMostSignificantBits() & Long.MAX_VALUE;
+        String refPart = String.format("%010d", refNumeric % 10_000_000_000L);
+
         return String.format("%05d.%05d %s.%s %05d.%06d %d %04d%010d",
                 RANDOM.nextInt(100000),
                 RANDOM.nextInt(100000),
                 recipientPart.substring(0, 5),
-                recipientPart.substring(5) + requestIdPart.substring(0, 3),
-                Integer.parseInt(requestIdPart.substring(3, 8)),
+                recipientPart.substring(5) + refPart.substring(0, 3),
+                Integer.parseInt(refPart.substring(3, 8)),
                 RANDOM.nextInt(1000000),
                 RANDOM.nextInt(10),
                 RANDOM.nextInt(10000),

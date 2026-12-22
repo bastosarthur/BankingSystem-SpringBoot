@@ -50,14 +50,14 @@ public class PaymentRequestService {
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         Transaction transaction = new Transaction(
-                TransactionType.PAYMENT, null, recipient, request.amount(),
+                TransactionType.PAYMENT_REQUEST, null, recipient, request.amount(),
                 TransactionStatus.PENDING, request.paymentMethod());
         transactionRep.save(transaction);
         PaymentRequest payRequest = new PaymentRequest(
                 request.externalReference(), null, recipient, request.paymentMethod(),
                 request.amount(), transaction, PaymentRequestStatus.PENDING);
         String paymentCode = PaymentCodeGenerator.generate(
-                request.paymentMethod(), request.amount(), payRequest.getId(), recipientAccount);
+                request.paymentMethod(), request.amount(), payRequest.getExternalReference(), recipientAccount);
         payRequest.setPaymentCode(paymentCode);
         requestRep.save(payRequest);
         transaction.addPaymentRequestList(payRequest);
