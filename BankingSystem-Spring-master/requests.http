@@ -3,12 +3,12 @@ POST http://localhost:8080/accounts/register
 Content-Type: application/json
 
 {
-  "name": "Arthur Rocha",
-  "document": "10716611406",
-  "email": "arthurbastosr@gmail.com",
-  "phone": "81981355792",
+  "name": "Rivaldo",
+  "document": "13131313131",
+  "email": "rivaldo@gmail.com",
+  "phone": "81990909090",
   "type": "PERSON",
-  "password": "Arthur123*"
+  "password": "Rivaldo123*"
 }
 
 ### Account Login

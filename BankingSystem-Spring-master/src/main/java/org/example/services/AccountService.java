@@ -8,6 +8,7 @@ import org.example.enums.*;
 import org.example.repositories.AccountCredentialsRepository;
 import org.example.repositories.AccountRepository;
 import org.example.exceptions.*;
+import org.example.utility.AccountValidator;
 import org.example.utility.CardNumberGenerator;
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.stereotype.Service;
@@ -21,14 +22,18 @@ AccountService {
 
     private final AccountRepository accountRep;
     private final AccountCredentialsRepository credentialsRep;
+    private final AccountValidator accValidator;
     private final CardNumberGenerator cardGenerator;
 
     public AccountService(
             AccountRepository accountRep, AccountCredentialsRepository credentialsRep,
-            CardNumberGenerator cardGenerator) {
+            AccountValidator accValidator, CardNumberGenerator cardGenerator) {
         this.accountRep = accountRep;
         this.credentialsRep = credentialsRep;
+        this.accValidator = accValidator;
         this.cardGenerator = cardGenerator;
+
+
     }
 
     @PostConstruct
@@ -38,30 +43,19 @@ AccountService {
 
     @Transactional
     public AccountCreationResponse createAccount(CreateAccountRequest request) {
-        int docLength = request.getDocument().length();
+        accValidator.validate(request); // AccountValidator helper
 
-        if (((request.getType() == AccountType.PERSON && docLength != 11) ||
-                (request.getType() == AccountType.BUSINESS && docLength != 14))) {
-            throw new InvalidDocumentException();
-        }
-        if (accountRep.existsByCpfOrCnpj(request.getDocument(), request.getDocument())) {
-            throw new ResourceAlreadyRegisteredException(ErrorMessages.DOCUMENT_ALREADY_REGISTERED);
-        }
-        if (accountRep.existsByPhoneIgnoreCase(request.getPhone())) {
-            throw new ResourceAlreadyRegisteredException(ErrorMessages.PHONE_ALREADY_REGISTERED);
-        }
-        if (accountRep.existsByEmailIgnoreCase(request.getEmail())) {
-            throw new ResourceAlreadyRegisteredException(ErrorMessages.EMAIL_ALREADY_REGISTERED);
-        }
+        Account account = new Account(request); // Instantiating Account via focused constructor
+        String cardNumber = cardGenerator.generateUniqueCardNumber(); // CardNumberGenerator helper
+        account.setCardNumber(cardNumber); // Setting generated cardNumber to account
 
-        String cardNumber = cardGenerator.generateUniqueCardNumber();
-        String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt());
-        Account account = new Account(request.getType(), AccountStatus.ACTIVE, request.getDocument(), request.getName(),
-                request.getEmail(), request.getPhone(), cardNumber);
+        String hashedPassword = BCrypt.hashpw(request.password(), BCrypt.gensalt());
         accountRep.save(account);
+
         AccountCredentials credentials = new AccountCredentials(account.getAccountNumber(), hashedPassword);
-        credentialsRep.save(credentials);
-        return new AccountCreationResponse(account);
+        credentialsRep.save(credentials); // accountNumber and hashedPassword persisted in a different table
+
+        return new AccountCreationResponse(account); // Returning record type response DTO
     }
 
     @Transactional(readOnly = true)

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import org.example.dto.requests.CreateAccountRequest;
 import org.example.enums.AccountStatus;
 import org.example.enums.AccountType;
 import org.hibernate.annotations.Generated;
@@ -75,6 +76,20 @@ public class Account {
             this.cpf = document;
         } else if (type == AccountType.BUSINESS) {
             this.cnpj = document;
+        }
+    }
+
+    public Account(CreateAccountRequest request) {
+        this.type = request.type();
+        this.status = AccountStatus.ACTIVE;
+        this.name = request.name();
+        this.email = request.email();
+        this.phone = request.phone();
+
+        if (type == AccountType.PERSON) {
+            this.cpf = request.document();
+        } else if (type == AccountType.BUSINESS) {
+            this.cnpj = request.document();
         }
     }
 

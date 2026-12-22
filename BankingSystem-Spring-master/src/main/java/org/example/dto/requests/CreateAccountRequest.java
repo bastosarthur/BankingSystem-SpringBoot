@@ -5,101 +5,30 @@ import org.example.enums.AccountType;
 import jakarta.validation.constraints.*;
 import org.example.exceptions.ErrorMessages;
 
-public class CreateAccountRequest {
+public record CreateAccountRequest(
 
     @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
     @Pattern(regexp = ValidationPatterns.NAME_REGEX, message = ErrorMessages.INVALID_NAME_FORMAT_MESSAGE)
-    private String name;
+    String name,
 
     @Pattern(regexp = ValidationPatterns.DOCUMENT_REGEX, message = ErrorMessages.INVALID_CPF_FORMAT_MESSAGE)
-    private String document;
+    String document,
 
     @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
     @Pattern(regexp = ValidationPatterns.EMAIL_REGEX, message = ErrorMessages.INVALID_EMAIL_FORMAT_MESSAGE)
-    private String email;
+    String email,
 
     @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
     @Pattern(regexp = ValidationPatterns.PHONE_REGEX, message = ErrorMessages.INVALID_PHONE_FORMAT_MESSAGE)
-    private String phone;
+    String phone,
 
     @NotNull(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
-    private AccountType type;
+    AccountType type,
 
     @NotBlank(message = ErrorMessages.INCOMPLETE_REQUEST_MESSAGE)
     @Pattern(regexp = ValidationPatterns.PASSWORD_REGEX, message = ErrorMessages.INVALID_NEW_PASSWORD_FORMAT_MESSAGE)
-    private String password;
+    String password
 
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String newName) {
-        this.name = newName;
-    }
-
-    public String getDocument() {
-        return document;
-    }
-
-    public void setDocument(String newDocument) {
-        this.document = newDocument;
-    }
-
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String newEmail) {
-        this.email = newEmail;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String newPhone) {
-        this.phone = newPhone;
-    }
-
-    public AccountType getType() {
-        return type;
-    }
-
-    public void setType(AccountType newType) {
-        this.type = newType;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String newPassword) {
-        this.password = newPassword;
-    }
-
-    public static class AccRequest {
-
-        private int accountNumber;
-        private String cpf;
-
-        protected AccRequest() {}
-
-        public int getAccountNumber() {
-            return accountNumber;
-        }
-
-        public String getCpf() {
-            return cpf;
-        }
-
-        public void setAccountNumber(int newAccountNumber) {
-            this.accountNumber = newAccountNumber;
-        }
-
-        public void setCpf(String newCpf) {
-            this.cpf = newCpf;
-        }
-    }
+    ) {
 }
