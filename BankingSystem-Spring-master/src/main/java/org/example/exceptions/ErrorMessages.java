@@ -10,6 +10,7 @@ public class ErrorMessages {
     public static final String ACCOUNT_CLOSED = "This account is terminated.";
     public static final String INVALID_AMOUNT = "Invalid transaction amount.";
     public static final String INVALID_RECIPIENT_FORMAT = "Invalid recipient account format.";
+    public static final String INVALID_INVESTMENT_AMOUNT = "Invalid investment amount.";
 
     public static final String CPF_ALREADY_REGISTERED = "CPF already registered.";
     public static final String CNPJ_ALREADY_REGISTERED = "CNPJ already registered.";

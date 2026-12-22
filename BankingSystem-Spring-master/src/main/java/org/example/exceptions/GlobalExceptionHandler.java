@@ -75,4 +75,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleInvalidAccountStatus(InvalidAccountStatusException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(exception.getMessage());
     }
+
+    @ExceptionHandler(InvalidInvestmentAmountException.class)
+    public ResponseEntity<String> handleInvalidInvestmentAmount(InvalidInvestmentAmountException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
 }
