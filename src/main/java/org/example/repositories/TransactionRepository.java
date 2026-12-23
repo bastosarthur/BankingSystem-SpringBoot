@@ -92,27 +92,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     /*
 
-    public List<Transaction> findAccountTransactionsByDate(Session session, int accountNumber, LocalDate date) {
-
-        LocalDateTime start = date.atStartOfDay();
-        LocalDateTime end = date.plusDays(1).atStartOfDay();
-        return session.createQuery("""
-                        FROM Transaction
-                        WHERE
-                        (
-                            sender.accountNumber = :accountNumber
-                            OR recipient.accountNumber = :accountNumber
-                        )
-                        AND transactionDate >= :start
-                        AND transactionDate < :end
-                        ORDER BY transactionDate DESC
-                        """, Transaction.class)
-                        .setParameter("accountNumber", accountNumber)
-                        .setParameter("start", start)
-                        .setParameter("end", end)
-                        .getResultList();
-    }
-
     public List<Transaction> depositTransactions(Session session, int accountNumber) {
         return session.createQuery("""
                         FROM Transaction
