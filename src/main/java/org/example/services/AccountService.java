@@ -77,37 +77,6 @@ AccountService {
 
     /*
 
-
-
-
-
-    public FindTransactionResponse getTransaction(int accountNumber, int transactionId) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Transaction transaction = transactionDAO.findTransaction(session, accountNumber, transactionId);
-
-            if (transaction == null) {
-                throw new TransactionNotFoundException("Transaction not found.");
-            }
-
-            String status;
-            if (transaction.getStatus()) {
-                status = "CONFIRMED";
-            } else {
-                status = "CANCELED";
-            }
-            Integer recipient =
-                    transaction.getRecipient() == null ? null : transaction.getRecipient().getAccountNumber();
-            Integer sender =
-                    transaction.getSender() == null ? null : transaction.getSender().getAccountNumber();
-
-            return new FindTransactionResponse(
-                    transaction.getAmount(), transaction.getId(), recipient,
-                    sender, status, transaction.getTransactionDate(), transaction.getType());
-        } catch (RuntimeException exception) {
-            throw exception;
-        }
-    }
-
     public List<FindTransactionResponse> getAccountTransactions(int accountNumber) {
 
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {

@@ -8,6 +8,8 @@ import org.example.repositories.AccountRepository;
 import org.example.repositories.TransactionRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class TransactionQueryService {
 
