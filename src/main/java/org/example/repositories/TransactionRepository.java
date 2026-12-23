@@ -56,11 +56,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
                             ON t.sender.accountNumber = s.accountNumber
             LEFT JOIN Account r
                             ON t.recipient.accountNumber = r.accountNumber
-            WHERE t.sender.accountNumber = :accountNumber
-            OR t.recipient.accountNumber = :accountNumber
+            WHERE s.accountNumber = :accountNumber
+            OR r.accountNumber = :accountNumber
             ORDER BY t.id DESC
             """)
-    Optional<List<TransactionResponse>> accountTxHistory(@Param("accountNumber") Long accountNumber);
+    List<TransactionResponse> accountTxHistory(@Param("accountNumber") Long accountNumber);
 
     /*
     public List<Transaction> findAccountTransactions(Session session, int accountNumber) {

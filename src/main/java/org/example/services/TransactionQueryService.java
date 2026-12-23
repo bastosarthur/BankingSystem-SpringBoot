@@ -33,9 +33,6 @@ public class TransactionQueryService {
 
     public List<TransactionResponse> accountTxHistory(Long accountNumber) {
 
-        List<TransactionResponse> responseList = txRep.accountTxHistory(accountNumber)
-                .orElse(null);
-
-        return responseList;
+        return txRep.accountTxHistory(accountNumber);
     }
 }
