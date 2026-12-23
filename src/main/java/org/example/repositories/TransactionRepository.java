@@ -2,6 +2,7 @@ package org.example.repositories;
 
 import org.example.dto.responses.TransactionResponse;
 import org.example.entities.Transaction;
+import org.example.enums.TransactionType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,8 +15,6 @@ import java.util.Optional;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
-
-
 
     @Query("""
             SELECT new org.example.dto.responses.TransactionResponse(
@@ -90,29 +89,30 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("startOfDay") LocalDateTime startOfDay,
             @Param("startOfNextDay") LocalDateTime startOfNextDay);
 
-    /*
+    @Query("""
+            SELECT new org.example.dto.responses.TransactionResponse(
+                        t.id,
+                        t.type,
+                        s.accountNumber,
+                        r.accountNumber,
+                        t.amount,
+                        t.cardNumber,
+                        t.status,
+                        t.createdAt,
+                        t.completedAt,
+                        t.paymentMethod
+            )
+            FROM Transaction t
+            LEFT JOIN Account s
+                            ON t.sender.accountNumber = s.accountNumber
+            LEFT JOIN Account r
+                            ON t.recipient.accountNumber = r.accountNumber
+            WHERE (s.accountNumber = :accountNumber OR r.accountNumber = :accountNumber)
+            AND t.type = :type
+            ORDER BY t.id DESC
+            """)
+    List<TransactionResponse> accountTxByType(
+            @Param("accountNumber") Long accountNumber,
+            @Param("type") TransactionType type);
 
-    public List<Transaction> depositTransactions(Session session, int accountNumber) {
-        return session.createQuery("""
-                        FROM Transaction
-                        WHERE type = 'deposit'
-                        AND recipient.accountNumber = :account_number
-                        ORDER BY transactionDate DESC
-                        """, Transaction.class)
-                .setParameter("account_number", accountNumber)
-                .getResultList();
-    }
-
-    public List<Transaction> withdrawTransactions(Session session, int accountNumber) {
-        return session.createQuery("""
-                        FROM Transaction
-                        WHERE type = 'withdraw'
-                        AND sender.accountNumber = :account_number
-                        ORDER BY transactionDate DESC
-                        """, Transaction.class)
-                .setParameter("account_number", accountNumber)
-                .getResultList();
-    }
-
-     */
 }

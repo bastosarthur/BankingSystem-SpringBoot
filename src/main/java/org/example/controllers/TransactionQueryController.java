@@ -3,6 +3,7 @@ package org.example.controllers;
 
 import jakarta.validation.constraints.Min;
 import org.example.dto.responses.TransactionResponse;
+import org.example.enums.TransactionType;
 import org.example.services.TransactionQueryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,15 @@ public class TransactionQueryController {
         List<TransactionResponse> responseList = queryService.accountTxByDate(accountNumber, date);
 
         return ResponseEntity.status(HttpStatus.OK).body(responseList);
+    }
 
+    @GetMapping(value = "/{accountNumber}", params = "type")
+    public ResponseEntity<List<TransactionResponse>> accountTxByType(
+            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @RequestParam TransactionType type) {
+
+        List<TransactionResponse> responseList = queryService.accountTxByType(accountNumber, type);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 }

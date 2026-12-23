@@ -89,57 +89,6 @@ AccountService {
         }
     }
 
-    public List<FindTransactionResponse> depositList(int accountNumber) {
-
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Transaction> depositList = transactionDAO.depositTransactions(session, accountNumber);
-
-            List<FindTransactionResponse> requestResponseList = new ArrayList<>();
-            String status;
-            for (Transaction transaction : depositList) {
-                if (transaction.getStatus()) {
-                    status = "CONFIRMED";
-                } else {
-                    status = "CANCELED";
-                }
-                Integer recipient =
-                        transaction.getRecipient() == null ? null : transaction.getRecipient().getAccountNumber();
-                Integer sender =
-                        transaction.getSender() == null ? null : transaction.getSender().getAccountNumber();
-
-                requestResponseList.add(new FindTransactionResponse(
-                        transaction.getAmount(), transaction.getId(), recipient,
-                        sender, status, transaction.getTransactionDate(), transaction.getType()));
-            }
-            return requestResponseList;
-        }
-    }
-
-    public List<FindTransactionResponse> withdrawList(int accountNumber) {
-
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Transaction> withdrawList = transactionDAO.withdrawTransactions(session, accountNumber);
-
-            List<FindTransactionResponse> requestResponseList = new ArrayList<>();
-            String status;
-            for (Transaction transaction : withdrawList) {
-                if (transaction.getStatus()) {
-                    status = "CONFIRMED";
-                } else {
-                    status = "CANCELED";
-                }
-                Integer recipient =
-                        transaction.getRecipient() == null ? null : transaction.getRecipient().getAccountNumber();
-                Integer sender =
-                        transaction.getSender() == null ? null : transaction.getSender().getAccountNumber();
-
-                requestResponseList.add(new FindTransactionResponse(
-                        transaction.getAmount(), transaction.getId(), recipient,
-                        sender, status, transaction.getTransactionDate(), transaction.getType()));
-            }
-            return requestResponseList;
-        }
-    }
 
     public List<AccountResponse> accountsByBalance(BigDecimal balance) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {

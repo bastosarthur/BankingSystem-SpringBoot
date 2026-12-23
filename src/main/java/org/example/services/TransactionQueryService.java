@@ -1,6 +1,7 @@
 package org.example.services;
 
 import org.example.dto.responses.TransactionResponse;
+import org.example.enums.TransactionType;
 import org.example.exceptions.ResourceNotFoundException;
 import org.example.exceptions.TransactionNotFoundException;
 import org.example.exceptions.UnauthorizedAccessException;
@@ -46,4 +47,11 @@ public class TransactionQueryService {
 
         return txRep.accountTxByDate(accountNumber, startOfDay, startOfNextDay);
     }
+
+    public List<TransactionResponse> accountTxByType(Long accountNumber, TransactionType type) {
+
+        return txRep.accountTxByType(accountNumber, type);
+    }
+
+
 }
