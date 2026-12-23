@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @Validated
 @RequestMapping("/transactions")
@@ -28,5 +30,14 @@ public class TransactionQueryController {
         TransactionResponse response = queryService.findTransaction(accountNumber, transactionId);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping("/{accountNumber}")
+    public ResponseEntity<List<TransactionResponse>> accountTxHistory(
+            @PathVariable @Min(value = 10000000) Long accountNumber) {
+
+        List<TransactionResponse> responseList = queryService.accountTxHistory(accountNumber);
+
+        return ResponseEntity.status(HttpStatus.OK).body(responseList);
     }
 }

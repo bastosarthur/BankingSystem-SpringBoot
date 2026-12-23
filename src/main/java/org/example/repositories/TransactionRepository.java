@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 
@@ -36,6 +37,30 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             WHERE t.id = :transactionId
             """)
     Optional<TransactionResponse> findTransactionById(@Param("transactionId") Long transactionId);
+
+    @Query("""
+            SELECT new org.example.dto.responses.TransactionResponse(
+                        t.id,
+                        t.type,
+                        s.accountNumber,
+                        r.accountNumber,
+                        t.amount,
+                        t.cardNumber,
+                        t.status,
+                        t.createdAt,
+                        t.completedAt,
+                        t.paymentMethod
+            )
+            FROM Transaction t
+            LEFT JOIN Account s
+                            ON t.sender.accountNumber = s.accountNumber
+            LEFT JOIN Account r
+                            ON t.recipient.accountNumber = r.accountNumber
+            WHERE t.sender.accountNumber = :accountNumber
+            OR t.recipient.accountNumber = :accountNumber
+            ORDER BY t.id DESC
+            """)
+    Optional<List<TransactionResponse>> accountTxHistory(@Param("accountNumber") Long accountNumber);
 
     /*
     public List<Transaction> findAccountTransactions(Session session, int accountNumber) {
