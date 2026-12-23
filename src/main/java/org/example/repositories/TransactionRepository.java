@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,28 +63,34 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             """)
     List<TransactionResponse> accountTxHistory(@Param("accountNumber") Long accountNumber);
 
-    /*
-    public List<Transaction> findAccountTransactions(Session session, int accountNumber) {
-        return session.createQuery("""
-                        FROM Transaction
-                        WHERE sender.accountNumber = :accountNumber
-                        OR recipient.accountNumber = :accountNumber
-                        ORDER BY transactionDate DESC
-                        """, Transaction.class)
-                        .setParameter("accountNumber", accountNumber)
-                        .getResultList();
-    }
+    @Query("""
+            SELECT new org.example.dto.responses.TransactionResponse(
+                        t.id,
+                        t.type,
+                        s.accountNumber,
+                        r.accountNumber,
+                        t.amount,
+                        t.cardNumber,
+                        t.status,
+                        t.createdAt,
+                        t.completedAt,
+                        t.paymentMethod
+            )
+            FROM Transaction t
+            LEFT JOIN Account s
+                            ON t.sender.accountNumber = s.accountNumber
+            LEFT JOIN Account r
+                            ON t.recipient.accountNumber = r.accountNumber
+            WHERE (s.accountNumber = :accountNumber OR r.accountNumber = :accountNumber)
+            AND (t.createdAt >= :startOfDay AND t.createdAt < :startOfNextDay)
+            ORDER BY t.id DESC
+            """)
+    List<TransactionResponse> accountTxByDate(
+            @Param("accountNumber") Long accountNumber,
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("startOfNextDay") LocalDateTime startOfNextDay);
 
-    public int updateRecipient(Session session, int recipientAccount, BigDecimal amount) {
-        return session.createMutationQuery("""
-                UPDATE Account
-                SET balance = balance + :amount
-                WHERE accountNumber = :account"""
-                )
-                .setParameter("amount", amount)
-                .setParameter("account", recipientAccount)
-                .executeUpdate();
-    }
+    /*
 
     public List<Transaction> findAccountTransactionsByDate(Session session, int accountNumber, LocalDate date) {
 

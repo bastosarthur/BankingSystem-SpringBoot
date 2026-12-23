@@ -6,8 +6,11 @@ import org.example.exceptions.TransactionNotFoundException;
 import org.example.exceptions.UnauthorizedAccessException;
 import org.example.repositories.AccountRepository;
 import org.example.repositories.TransactionRepository;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -34,5 +37,13 @@ public class TransactionQueryService {
     public List<TransactionResponse> accountTxHistory(Long accountNumber) {
 
         return txRep.accountTxHistory(accountNumber);
+    }
+
+    public List<TransactionResponse> accountTxByDate(Long accountNumber, LocalDate date) {
+
+        LocalDateTime startOfDay = date.atStartOfDay();
+        LocalDateTime startOfNextDay = date.plusDays(1).atStartOfDay();
+
+        return txRep.accountTxByDate(accountNumber, startOfDay, startOfNextDay);
     }
 }

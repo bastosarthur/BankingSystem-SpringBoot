@@ -77,33 +77,6 @@ AccountService {
 
     /*
 
-    public List<FindTransactionResponse> getAccountTransactions(int accountNumber) {
-
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Transaction> transactionList = transactionDAO.findAccountTransactions(
-                    session, accountNumber);
-
-            List<FindTransactionResponse> requestResponseList = new ArrayList<>();
-            String status;
-            for (Transaction transaction : transactionList) {
-                if (transaction.getStatus()) {
-                    status = "CONFIRMED";
-                } else {
-                    status = "CANCELED";
-                }
-                Integer recipient =
-                        transaction.getRecipient() == null ? null : transaction.getRecipient().getAccountNumber();
-                Integer sender =
-                        transaction.getSender() == null ? null : transaction.getSender().getAccountNumber();
-
-                requestResponseList.add(new FindTransactionResponse(
-                        transaction.getAmount(), transaction.getId(), recipient,
-                        sender, status, transaction.getTransactionDate(), transaction.getType()));
-            }
-            return requestResponseList;
-        }
-    }
-
     public BigDecimal getBalance(int accountNumber) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Account managedAccount = accDAO.findAccount(session, accountNumber);
@@ -113,35 +86,6 @@ AccountService {
             return managedAccount.getBalance();
         } catch (RuntimeException exception) {
             throw exception;
-        }
-    }
-
-
-
-    public List<FindTransactionResponse> searchTransactionsByDate(int accountNumber, LocalDate date) {
-
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Transaction> transactionByDateList =
-                    transactionDAO.findAccountTransactionsByDate(session, accountNumber, date);
-
-            List<FindTransactionResponse> requestResponseList = new ArrayList<>();
-            String status;
-            for (Transaction transaction : transactionByDateList) {
-                if (transaction.getStatus()) {
-                    status = "CONFIRMED";
-                } else {
-                    status = "CANCELED";
-                }
-                Integer recipient =
-                        transaction.getRecipient() == null ? null : transaction.getRecipient().getAccountNumber();
-                Integer sender =
-                        transaction.getSender() == null ? null : transaction.getSender().getAccountNumber();
-
-                requestResponseList.add(new FindTransactionResponse(
-                        transaction.getAmount(), transaction.getId(), recipient,
-                        sender, status, transaction.getTransactionDate(), transaction.getType()));
-            }
-            return requestResponseList;
         }
     }
 
