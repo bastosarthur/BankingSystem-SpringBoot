@@ -2,7 +2,7 @@ package org.example.controllers;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.example.dto.records.CardPayment;
+import org.example.dto.requests.CardPayment;
 import org.example.dto.requests.*;
 import org.example.dto.responses.*;
 import org.example.services.AccountService;
@@ -11,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @Validated

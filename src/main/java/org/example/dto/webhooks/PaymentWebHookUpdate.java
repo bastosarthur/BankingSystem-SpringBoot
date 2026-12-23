@@ -1,4 +1,4 @@
-package org.example.dto.records;
+package org.example.dto.webhooks;
 
 import org.example.entities.PaymentRequest;
 import org.example.enums.PaymentMethod;

@@ -2,8 +2,8 @@ package org.example.services;
 
 
 import org.springframework.transaction.annotation.Transactional;
-import org.example.dto.records.NewPaymentRequest;
-import org.example.dto.records.PaymentWebHookUpdate;
+import org.example.dto.requests.NewPaymentRequest;
+import org.example.dto.webhooks.PaymentWebHookUpdate;
 import org.example.entities.Account;
 import org.example.entities.AuditLogs;
 import org.example.entities.PaymentRequest;

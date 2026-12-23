@@ -1,4 +1,4 @@
-package org.example.dto.records;
+package org.example.dto.requests;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;

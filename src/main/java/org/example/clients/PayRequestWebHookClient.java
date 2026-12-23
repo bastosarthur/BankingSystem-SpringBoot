@@ -1,6 +1,6 @@
 package org.example.clients;
 
-import org.example.dto.records.PaymentWebHookUpdate;
+import org.example.dto.webhooks.PaymentWebHookUpdate;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;

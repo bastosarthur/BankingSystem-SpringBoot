@@ -2,7 +2,6 @@ package org.example.services;
 
 import org.example.dto.requests.*;
 import org.example.dto.responses.*;
-import org.example.dto.records.*;
 import org.example.enums.*;
 import org.example.exceptions.*;
 import org.example.repositories.*;
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Service

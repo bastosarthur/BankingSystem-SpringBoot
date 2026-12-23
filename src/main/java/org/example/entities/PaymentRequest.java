@@ -1,7 +1,6 @@
 package org.example.entities;
 
 import jakarta.persistence.*;
-import org.example.dto.records.NewPaymentRequest;
 import org.example.enums.*;
 import org.hibernate.annotations.*;
 import org.hibernate.generator.EventType;
@@ -9,8 +8,6 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Entity

@@ -2,9 +2,8 @@ package org.example.controllers;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.constraints.*;
-import org.example.clients.PayRequestWebHookClient;
-import org.example.dto.records.NewPaymentRequest;
-import org.example.dto.records.PaymentWebHookUpdate;
+import org.example.dto.requests.NewPaymentRequest;
+import org.example.dto.webhooks.PaymentWebHookUpdate;
 import org.example.services.PaymentRequestService;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
