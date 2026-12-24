@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.annotation.PostConstruct;
 
+import java.math.BigDecimal;
+
 
 @Service
 public class
@@ -75,34 +77,13 @@ AccountService {
         return new LoginResponse(account);
     }
 
-    /*
+    @Transactional(readOnly = true)
+    public BalanceResponse accountBalance(Long accountNumber) {
 
-    public BigDecimal getBalance(int accountNumber) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            Account managedAccount = accDAO.findAccount(session, accountNumber);
-            if (managedAccount == null) {
-                throw new AccountNotFoundException("Account not found.");
-            }
-            return managedAccount.getBalance();
-        } catch (RuntimeException exception) {
-            throw exception;
-        }
+        BalanceResponse response = accountRep.accountBalance(accountNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found."));
+
+        return response;
     }
 
-
-    public List<AccountResponse> accountsByBalance(BigDecimal balance) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            List<Account> accountByBalanceList = accDAO.accountsByBalance(session, balance);
-
-            List<AccountResponse> accResponseList = new ArrayList<>();
-            for (Account account : accountByBalanceList) {
-                accResponseList.add(new AccountResponse(
-                        account.getAccountNumber(), account.getCpf(), account.getBalance()));
-
-            }
-            return accResponseList;
-        }
-    }
-
-     */
 }

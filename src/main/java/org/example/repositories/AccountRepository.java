@@ -1,5 +1,6 @@
 package org.example.repositories;
 
+import org.example.dto.responses.BalanceResponse;
 import org.example.entities.Account;
 
 import org.springframework.stereotype.Repository;
@@ -45,6 +46,14 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
             WHERE a.cardNumber = :number
             """)
     Optional<Account> findByCardNumberForUpdate(@Param("number") String number);
+
+    @Query("""
+            SELECT new org.example.dto.responses.BalanceResponse(
+                        a.balance)
+            FROM Account a
+            WHERE a.accountNumber = :accountNumber
+            """)
+    Optional<BalanceResponse> accountBalance(@Param("accountNumber") Long accountNumber);
     
     
 

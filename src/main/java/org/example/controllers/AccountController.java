@@ -1,6 +1,7 @@
 package org.example.controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.example.dto.requests.*;
 import org.example.dto.responses.*;
 import org.example.services.AccountService;
@@ -8,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
 
 @RestController
 @Validated
@@ -38,23 +41,12 @@ public class AccountController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    /*
+    @GetMapping("{accountNumber}")
+    public ResponseEntity<BalanceResponse> accountBalance(
+            @PathVariable @Min(value = 10000000) Long accountNumber) {
 
-    @PostMapping("/balance")
-    public ResponseEntity<?> getBalance(@RequestBody org.example.dto.requests.CreateAccountRequest.AccRequest request) {
+        BalanceResponse response = accService.accountBalance(accountNumber);
 
-        BigDecimal balance = accService.getBalance(request.getAccountNumber());
-
-        return ResponseEntity.status(HttpStatus.OK).body(balance);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-
-    @GetMapping
-    public ResponseEntity<?> getAccountsByBalance(@RequestParam BigDecimal balance) {
-
-        List<AccountResponse> accList = accService.accountsByBalance(balance);
-
-        return ResponseEntity.status(HttpStatus.OK).body(accList);
-    }
-
-     */
 }
