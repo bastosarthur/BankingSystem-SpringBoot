@@ -34,7 +34,7 @@ public class PaymentRequestController {
     }
      */
 
-    @PostMapping("/{id}/new")
+    @PostMapping("/{id}")
     public ResponseEntity<PaymentWebHookUpdate> newPaymentRequest(
             @PathVariable @Min(value = 10000000) Long id,
             @Valid @RequestBody NewPaymentRequest request) {

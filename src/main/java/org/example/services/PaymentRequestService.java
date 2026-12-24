@@ -1,6 +1,7 @@
 package org.example.services;
 
 
+import org.example.exceptions.ResourceAlreadyRegisteredException;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.dto.requests.NewPaymentRequest;
 import org.example.dto.webhooks.PaymentWebHookUpdate;
@@ -37,8 +38,17 @@ public class PaymentRequestService {
         this.requestRep = requestRep;
     }
 
-    @Transactional(noRollbackFor = ResourceNotFoundException.class)
+    @Transactional(noRollbackFor = {
+            ResourceNotFoundException.class,
+            ResourceAlreadyRegisteredException.class})
     public PaymentWebHookUpdate newPaymentRequest(Long recipientAccount, NewPaymentRequest request) {
+
+        if (requestRep.existsByExternalReference(request.externalReference())) {
+            logRepository.save(AuditLogs.failure(
+                    null, recipientAccount.toString(), request.amount(),
+                    TransactionType.PAYMENT_REQUEST, FailureReason.DUPLICATED));
+            throw new ResourceAlreadyRegisteredException("Duplicated payment request.");
+        }
 
         Account recipient = accountRep.findById(recipientAccount).orElse(null);
         if (recipient == null) {
@@ -65,6 +75,8 @@ public class PaymentRequestService {
                 AuditLogs.pending(transaction, payRequest));
         return new PaymentWebHookUpdate(payRequest);
     }
+
+
 
 
 }

@@ -14,4 +14,5 @@ public class ValidationPatterns {
     public static final String PAY_REQUEST_STATUS_REGEX = "^(?i)(PENDING|PAID|EXPIRED)$";
     public static final String ACCOUNT_TYPE_REGEX = "^(?i)(PERSON|BUSINESS";
     public static final String CARD_NUMBER_REGEX = "^[1-9]{1}[0-9]{15}$";
+    public static final String PAYMENT_METHOD_REGEX = "^PIX|BOLETO$";
 }
