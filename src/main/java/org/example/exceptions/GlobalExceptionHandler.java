@@ -95,4 +95,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleUnauthorizedAccess(UnauthorizedAccessException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(exception.getMessage());
     }
+
+    @ExceptionHandler(ExpiredPaymentRequestException.class)
+    public ResponseEntity<String> handleExpiredPaymentRequest(ExpiredPaymentRequestException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidStatusException.class)
+    public ResponseEntity<String> handleInvalidStatus(InvalidStatusException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
 }

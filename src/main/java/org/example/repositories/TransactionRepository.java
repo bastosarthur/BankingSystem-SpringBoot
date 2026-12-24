@@ -1,8 +1,10 @@
 package org.example.repositories;
 
+import jakarta.persistence.LockModeType;
 import org.example.dto.responses.TransactionResponse;
 import org.example.entities.Transaction;
 import org.example.enums.TransactionType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -15,6 +17,10 @@ import java.util.Optional;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Transaction t WHERE t.id = :transactionId")
+    Optional<Transaction> findByIdForUpdate(@Param("transactionId") Long transactionId);
 
     @Query("""
             SELECT new org.example.dto.responses.TransactionResponse(

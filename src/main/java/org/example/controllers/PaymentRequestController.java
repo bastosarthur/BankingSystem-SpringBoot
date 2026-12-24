@@ -2,8 +2,9 @@ package org.example.controllers;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.constraints.*;
+import org.example.dto.requests.ConfirmPayRequest;
+import org.example.dto.responses.PaymentRequestResponse;
 import org.example.dto.requests.NewPaymentRequest;
-import org.example.dto.webhooks.PaymentWebHookUpdate;
 import org.example.services.PaymentRequestService;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -34,12 +35,22 @@ public class PaymentRequestController {
     }
      */
 
-    @PostMapping("/{id}")
-    public ResponseEntity<PaymentWebHookUpdate> newPaymentRequest(
+    @PostMapping("/{id}/new")
+    public ResponseEntity<PaymentRequestResponse> newPaymentRequest(
             @PathVariable @Min(value = 10000000) Long id,
             @Valid @RequestBody NewPaymentRequest request) {
 
-        PaymentWebHookUpdate response = reqService.newPaymentRequest(id, request);
+        PaymentRequestResponse response = reqService.newPaymentRequest(id, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{accountNumber}/confirm")
+    public ResponseEntity<PaymentRequestResponse> completePaymentRequest(
+            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @Valid @RequestBody ConfirmPayRequest request) {
+
+        PaymentRequestResponse response = reqService.completePaymentRequest(accountNumber, request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

@@ -1,6 +1,6 @@
 package org.example.clients;
 
-import org.example.dto.webhooks.PaymentWebHookUpdate;
+import org.example.dto.requests.PayRequestUpdateWebhook;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
@@ -9,5 +9,5 @@ import org.springframework.web.service.annotation.PostExchange;
 public interface PayRequestWebHookClient {
 
     @PostExchange
-    void notifyPaymentUpdate(@RequestBody PaymentWebHookUpdate request);
+    void notifyPaymentUpdate(@RequestBody PayRequestUpdateWebhook request);
 }

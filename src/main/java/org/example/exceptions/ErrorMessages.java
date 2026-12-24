@@ -36,5 +36,6 @@ public class ErrorMessages {
     public static final String INVALID_CARD_FORMAT = "Invalid card number format.";
     public static final String INVALID_CARD_NUMBER = "Invalid card number.";
     public static final String UNAUTHORIZED = "Payment declined.";
+    public static final String EXPIRED = "Payment request expired.";
 
 }

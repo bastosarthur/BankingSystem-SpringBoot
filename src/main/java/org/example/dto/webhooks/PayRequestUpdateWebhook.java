@@ -1,4 +1,4 @@
-package org.example.dto.webhooks;
+package org.example.dto.requests;
 
 import org.example.entities.PaymentRequest;
 import org.example.enums.PaymentMethod;
@@ -25,7 +25,7 @@ import java.util.UUID;
         "paymentRequestId"
 })
 
-public record PaymentWebHookUpdate(
+public record PayRequestUpdateWebhook(
         Long transactionId,
         Long payRequestId,
         UUID externalReference,
@@ -39,7 +39,7 @@ public record PaymentWebHookUpdate(
         LocalDateTime expiresAt,
         LocalDateTime completedAt) {
 
-    public PaymentWebHookUpdate(PaymentRequest request) {
+    public PayRequestUpdateWebhook(PaymentRequest request) {
         this(
                 request.getTransaction().getId(),
                 request.getId(),
