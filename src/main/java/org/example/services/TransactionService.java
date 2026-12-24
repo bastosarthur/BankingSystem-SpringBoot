@@ -48,20 +48,20 @@ public class TransactionService {
                 .orElse(null);
         if (account == null) {
             logRepository.save(
-                    AuditLogs.failure(null, accountNumber.toString(), request.getAmount(),
+                    AuditLogs.failure(null, accountNumber.toString(), request.amount(),
                     TransactionType.DEPOSIT, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         if (account.getStatus() == AccountStatus.FROZEN) {
             logRepository.save(
-                    AuditLogs.failure(null, accountNumber.toString(), request.getAmount(),
+                    AuditLogs.failure(null, accountNumber.toString(), request.amount(),
                             TransactionType.DEPOSIT, FailureReason.ACCOUNT_FROZEN));
             throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
         Transaction transaction = new Transaction(
-                TransactionType.DEPOSIT, null, account, request.getAmount(),
+                TransactionType.DEPOSIT, null, account, request.amount(),
                 TransactionStatus.PENDING);
-        account.setBalance(account.getBalance().add(request.getAmount()));
+        account.setBalance(account.getBalance().add(request.amount()));
         transaction.setStatus(TransactionStatus.APPROVED);
         transaction.setCompletedAt(LocalDateTime.now());
         transactionRep.save(transaction);
@@ -80,27 +80,27 @@ public class TransactionService {
         Account account = accountRep.findByIdForUpdate(accountNumber)
                 .orElse(null);
         if (account == null) {
-            logRepository.save(AuditLogs.failure(accountNumber.toString(), null, request.getAmount(),
+            logRepository.save(AuditLogs.failure(accountNumber.toString(), null, request.amount(),
                     TransactionType.WITHDRAW, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         if (account.getStatus() == AccountStatus.FROZEN) {
             logRepository.save(
-                    AuditLogs.failure(accountNumber.toString(), null, request.getAmount(),
+                    AuditLogs.failure(accountNumber.toString(), null, request.amount(),
                             TransactionType.WITHDRAW, FailureReason.ACCOUNT_FROZEN));
             throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
         Transaction transaction = new Transaction(
-                TransactionType.WITHDRAW, account, null, request.getAmount(),
+                TransactionType.WITHDRAW, account, null, request.amount(),
                 TransactionStatus.PENDING);
-        if (account.getBalance().compareTo(request.getAmount()) < 0) {
+        if (account.getBalance().compareTo(request.amount()) < 0) {
             transaction.setStatus(TransactionStatus.FAILED);
             transactionRep.save(transaction);
             logRepository.save(AuditLogs.failure(
                     transaction, null, FailureReason.INSUFFICIENT_BALANCE, null));
             throw new InsufficientBalanceException();
         }
-        account.setBalance(account.getBalance().subtract(request.getAmount()));
+        account.setBalance(account.getBalance().subtract(request.amount()));
         transaction.setStatus(TransactionStatus.APPROVED);
         transaction.setCompletedAt(LocalDateTime.now());
         transactionRep.save(transaction);
@@ -123,27 +123,27 @@ public class TransactionService {
         if (sender == null) {
             logRepository.save(
                     AuditLogs.failure(senderAccount.toString(), identifier.getValue(),
-                            request.getAmount(), TransactionType.TRANSFER, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
+                            request.amount(), TransactionType.TRANSFER, FailureReason.SENDER_ACCOUNT_NOT_FOUND));
             throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         Account recipient = switch (identifier.type()) {
-            case ACCOUNT_NUMBER -> accountRep.findByIdForUpdate(request.getRecipientAccount()).orElse(null);
-            case PHONE          -> accountRep.findByEmailOrPhoneForUpdate(request.getRecipientPhone()).orElse(null);
-            case EMAIL          -> accountRep.findByEmailOrPhoneForUpdate(request.getRecipientEmail()).orElse(null);
-            case DOCUMENT       -> accountRep.findByCpfOrCnpjForUpdate(request.getRecipientDocument()).orElse(null);
+            case ACCOUNT_NUMBER -> accountRep.findByIdForUpdate(request.recipientAccount()).orElse(null);
+            case PHONE          -> accountRep.findByEmailOrPhoneForUpdate(request.recipientPhone()).orElse(null);
+            case EMAIL          -> accountRep.findByEmailOrPhoneForUpdate(request.recipientEmail()).orElse(null);
+            case DOCUMENT       -> accountRep.findByCpfOrCnpjForUpdate(request.recipientDocument()).orElse(null);
         };
         Transaction transaction = new Transaction(TransactionType.TRANSFER, sender, null,
-                request.getAmount(), TransactionStatus.PENDING);
+                request.amount(), TransactionStatus.PENDING);
         if (recipient == null) {
             transaction.setStatus(TransactionStatus.FAILED);
             transactionRep.save(transaction);
             logRepository.save(
                     AuditLogs.failure(sender.getAccountNumber().toString(), identifier.getValue(),
-                            request.getAmount(), TransactionType.TRANSFER, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
+                            request.amount(), TransactionType.TRANSFER, FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND));
             throw new RecipientNotFoundException();
         }
         transaction.setRecipient(recipient);
-        if (sender.getBalance().compareTo(request.getAmount()) < 0) {
+        if (sender.getBalance().compareTo(request.amount()) < 0) {
             transaction.setStatus(TransactionStatus.FAILED);
             transactionRep.save(transaction);
             logRepository.save(
@@ -151,8 +151,8 @@ public class TransactionService {
                             transaction, null, FailureReason.INSUFFICIENT_BALANCE, null));
             throw new InsufficientBalanceException();
         }
-        sender.setBalance(sender.getBalance().subtract(request.getAmount()));
-        recipient.setBalance(recipient.getBalance().add(request.getAmount()));
+        sender.setBalance(sender.getBalance().subtract(request.amount()));
+        recipient.setBalance(recipient.getBalance().add(request.amount()));
         transaction.setStatus(TransactionStatus.APPROVED);
         transaction.setCompletedAt(LocalDateTime.now());
         transactionRep.save(transaction);

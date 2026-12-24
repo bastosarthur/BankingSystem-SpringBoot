@@ -3,11 +3,8 @@ package org.example.services;
 import org.example.dto.responses.TransactionResponse;
 import org.example.enums.TransactionType;
 import org.example.exceptions.ResourceNotFoundException;
-import org.example.exceptions.TransactionNotFoundException;
 import org.example.exceptions.UnauthorizedAccessException;
-import org.example.repositories.AccountRepository;
 import org.example.repositories.TransactionRepository;
-import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +25,7 @@ public class TransactionQueryService {
     public TransactionResponse findTransaction(Long accountNumber, Long transactionId) {
 
         TransactionResponse response = txRep.findTransactionById(transactionId)
-                .orElseThrow(() -> new TransactionNotFoundException("Transaction not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found."));
 
         if (!accountNumber.equals(response.senderAccount()) && !accountNumber.equals(response.recipientAccount())) {
             throw new UnauthorizedAccessException();

@@ -8,25 +8,25 @@ public class TransferRequestUtils {
     private TransferRequestUtils() {}
 
     public static RecipientIdentifier extractRecipient(TransferRequest request) {
-        if (request.getRecipientAccount() != null) {
+        if (request.recipientAccount() != null) {
             return new RecipientIdentifier(
                     IdentifierType.ACCOUNT_NUMBER,
-                    String.valueOf(request.getRecipientAccount()));
+                    String.valueOf(request.recipientAccount()));
         }
-        if (request.getRecipientPhone() != null && !request.getRecipientPhone().isBlank()) {
+        if (request.recipientPhone() != null && !request.recipientPhone().isBlank()) {
             return new RecipientIdentifier(
                     IdentifierType.PHONE,
-                    request.getRecipientPhone());
+                    request.recipientPhone());
         }
-        if (request.getRecipientEmail() != null && !request.getRecipientEmail().isBlank()) {
+        if (request.recipientEmail() != null && !request.recipientEmail().isBlank()) {
             return new RecipientIdentifier(
                     IdentifierType.EMAIL,
-                    request.getRecipientEmail());
+                    request.recipientEmail());
         }
-        if (request.getRecipientDocument() != null && !request.getRecipientDocument().isBlank()) {
+        if (request.recipientDocument() != null && !request.recipientDocument().isBlank()) {
             return new RecipientIdentifier(
                     IdentifierType.DOCUMENT,
-                    request.getRecipientDocument());
+                    request.recipientDocument());
         }
         throw new IllegalArgumentException("No recipient identifier provided");
     }
