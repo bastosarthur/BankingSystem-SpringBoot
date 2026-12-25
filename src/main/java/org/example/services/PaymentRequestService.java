@@ -61,7 +61,7 @@ public class PaymentRequestService {
         }
         Transaction transaction = new Transaction(
                 TransactionType.PAYMENT_REQUEST, null, recipient, request.amount(),
-                TransactionStatus.PENDING, request.paymentMethod());
+                TransactionStatus.PENDING, request.paymentMethod(), request.externalReference());
         transactionRep.save(transaction);
         PaymentRequest payRequest = new PaymentRequest(
                 request.externalReference(), null, recipient, request.paymentMethod(),

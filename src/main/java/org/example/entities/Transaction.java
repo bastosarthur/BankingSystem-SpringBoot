@@ -52,6 +52,9 @@ public class Transaction {
     @Column(name = "payment_method")
     private PaymentMethod paymentMethod;
 
+    @Column(name = "external_reference", unique = true)
+    private UUID externalReference;
+
     @Column(name = "card_number", length = 16)
     private String cardNumber;
 
@@ -74,9 +77,9 @@ public class Transaction {
         this.status = status;
     }
 
-    // Payments / Payment Requests
+    // Card Payments / Payment Requests
     public Transaction(TransactionType type, Account sender, Account recipient, BigDecimal amount,
-                       TransactionStatus status, PaymentMethod paymentMethod) {
+                       TransactionStatus status, PaymentMethod paymentMethod, UUID externalReference) {
         this.type = type;
         this.sender = sender;
         this.recipient = recipient;
@@ -86,6 +89,7 @@ public class Transaction {
         if (PaymentMethod.CARD.equals(paymentMethod)) {
             this.cardNumber = sender.getCardNumber();
         }
+        this.externalReference = externalReference;
     }
 
 
@@ -96,6 +100,14 @@ public class Transaction {
 
     public void setId(Long newId) {
         this.id = newId;
+    }
+
+    public UUID getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(UUID externalReference) {
+        this.externalReference = externalReference;
     }
 
     public TransactionType getType() {

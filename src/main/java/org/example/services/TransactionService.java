@@ -162,8 +162,16 @@ public class TransactionService {
         return new TransactionResponse(transaction);
     }
 
-    @Transactional(noRollbackFor = UnauthorizedCardPaymentException.class)
+    @Transactional(noRollbackFor = {
+            UnauthorizedCardPaymentException.class,
+            ResourceAlreadyRegisteredException.class})
     public TransactionResponse newCardPayment(Long recipientAccount, CardPayment request) {
+
+        if (transactionRep.existsByExternalReference(request.externalReference())) {
+            logRepository.save(AuditLogs.failure(request.cardNumber(), recipientAccount.toString(), request.amount(),
+                    TransactionType.CARD_PAYMENT, FailureReason.DUPLICATED, request.externalReference()));
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.DUPLICATED_PAYMENT_REQUEST);
+        }
 
         Account sender = accountRep.findByCardNumberForUpdate(request.cardNumber())
                 .orElse(null);
@@ -179,7 +187,7 @@ public class TransactionService {
                     TransactionType.CARD_PAYMENT, FailureReason.ACCOUNT_FROZEN, request.externalReference()));
         }
         Transaction transaction = new Transaction(TransactionType.CARD_PAYMENT, sender, null,
-                request.amount(), TransactionStatus.FAILED, PaymentMethod.CARD);
+                request.amount(), TransactionStatus.FAILED, PaymentMethod.CARD, request.externalReference());
         Account recipient = accountRep.findByIdForUpdate(recipientAccount)
                 .orElse(null);
         if (recipient == null) {
@@ -197,7 +205,7 @@ public class TransactionService {
                     transaction, null, FailureReason.ACCOUNT_FROZEN, request.externalReference()));
             throw new UnauthorizedCardPaymentException();
         }
-        if (sender.getBalance().compareTo(request.amount()) <= 0) {
+        if (sender.getBalance().compareTo(request.amount()) < 0) {
             transaction.setStatus(TransactionStatus.FAILED);
             transactionRep.save(transaction);
             logRepository.save(AuditLogs.failure(
