@@ -1,16 +1,17 @@
 package org.example.controllers;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.validation.constraints.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import org.example.dto.requests.AddPaymentRequest;
 import org.example.dto.requests.ConfirmPayRequest;
-import org.example.dto.responses.PaymentRequestResponse;
 import org.example.dto.requests.NewPaymentRequest;
+import org.example.dto.responses.PaymentRequestResponse;
 import org.example.services.PaymentRequestService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
-import jakarta.validation.Valid;
 
 @RestController
 @Validated
@@ -28,13 +29,6 @@ public class PaymentRequestController {
         System.out.println("PaymentRequestController has been initialized successfully.");
     }
 
-    /*
-    @PostMapping
-    public ResponseEntity<?> receivePayRequest(@Valid @RequestBody PayRequestWebHookClient request) {
-
-    }
-     */
-
     @PostMapping("/{id}/new")
     public ResponseEntity<PaymentRequestResponse> newPaymentRequest(
             @PathVariable @Min(value = 10000000) Long id,
@@ -44,13 +38,23 @@ public class PaymentRequestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PostMapping("/{accountNumber}/confirm")
+    @PostMapping("/{id}/confirm")
     public ResponseEntity<PaymentRequestResponse> completePaymentRequest(
-            @PathVariable @Min(value = 10000000) Long accountNumber,
+            @PathVariable @Min(value = 10000000) Long id,
             @Valid @RequestBody ConfirmPayRequest request) {
 
-        PaymentRequestResponse response = reqService.completePaymentRequest(accountNumber, request);
+        PaymentRequestResponse response = reqService.completePaymentRequest(id, request);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/{id}/add")
+    public ResponseEntity<PaymentRequestResponse> addPaymentRequest(
+            @PathVariable @Min(value = 10000000) Long id,
+            @Valid @RequestBody AddPaymentRequest request) {
+
+        PaymentRequestResponse response = reqService.addPaymentRequest(id, request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

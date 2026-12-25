@@ -1,7 +1,6 @@
 package org.example.dto.requests;
 
 import jakarta.validation.constraints.*;
-import org.example.dto.ValidationPatterns;
 import org.example.enums.PaymentMethod;
 import org.example.exceptions.ErrorMessages;
 

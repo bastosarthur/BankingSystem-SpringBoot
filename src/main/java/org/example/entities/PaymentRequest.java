@@ -1,8 +1,11 @@
 package org.example.entities;
 
 import jakarta.persistence.*;
-import org.example.enums.*;
-import org.hibernate.annotations.*;
+import org.example.dto.requests.AddPaymentRequest;
+import org.example.enums.PaymentMethod;
+import org.example.enums.PaymentRequestStatus;
+import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.generator.EventType;
 import org.hibernate.type.SqlTypes;
 
@@ -80,6 +83,18 @@ public class PaymentRequest {
         this.paymentMethod = paymentMethod;
         this.amount = amount;
         this.status = status;
+    }
+
+    // New PaymentRequest for existing Transaction
+    public PaymentRequest(Transaction tx, AddPaymentRequest request, String paymentCode) {
+        this.externalReference = request.externalReference();
+        this.sender = null;
+        this.recipient = tx.getRecipient();
+        this.paymentMethod = request.paymentMethod();
+        this.amount = tx.getAmount();
+        this.status = PaymentRequestStatus.PENDING;
+        this.paymentCode = paymentCode;
+        this.transaction = tx;
     }
 
     public Long getId() {

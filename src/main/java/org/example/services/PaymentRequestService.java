@@ -1,16 +1,17 @@
 package org.example.services;
 
 
+import org.example.dto.requests.AddPaymentRequest;
 import org.example.dto.requests.ConfirmPayRequest;
+import org.example.dto.requests.NewPaymentRequest;
 import org.example.dto.responses.PaymentRequestResponse;
 import org.example.entities.*;
-import org.example.exceptions.*;
-import org.springframework.transaction.annotation.Transactional;
-import org.example.dto.requests.NewPaymentRequest;
 import org.example.enums.*;
+import org.example.exceptions.*;
 import org.example.repositories.*;
 import org.example.utility.PaymentCodeGenerator;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,7 +46,7 @@ public class PaymentRequestService {
         if (requestRep.existsByExternalReference(request.externalReference())) {
             logRepository.save(AuditLogs.failure(
                     null, recipientAccount.toString(), request.amount(),
-                    TransactionType.PAYMENT_REQUEST, FailureReason.DUPLICATED));
+                    TransactionType.PAYMENT_REQUEST, FailureReason.DUPLICATED, request.externalReference()));
             throw new ResourceAlreadyRegisteredException("Duplicated payment request.");
         }
 
@@ -88,24 +89,24 @@ public class PaymentRequestService {
         if (payRequest == null) {
             logRepository.save(AuditLogs.failure(senderAccount.toString(), null,
                     request.amount(), TransactionType.PAYMENT_REQUEST, FailureReason.PAYMENT_REQUEST_NOT_FOUND));
-            throw new ResourceNotFoundException("Payment request not found.");
+            throw new ResourceNotFoundException(ErrorMessages.INVALID_PAYMENT_CODE);
         }
         Transaction transaction = transactionRep.findByIdForUpdate(payRequest.getTransaction().getId())
                 .orElse(null);
         if (transaction == null) {
             logRepository.save(AuditLogs.failure(null, payRequest,
                     FailureReason.TRANSACTION_NOT_FOUND, payRequest.getExternalReference()));
-            throw new ResourceNotFoundException("Transaction not found.");
+            throw new ResourceNotFoundException(ErrorMessages.TRANSACTION_NOT_FOUND);
         }
         if (!transaction.getStatus().equals(TransactionStatus.PENDING)) {
             logRepository.save(AuditLogs.failure(transaction, payRequest,
                     FailureReason.INVALID_TRANSACTION_STATUS, payRequest.getExternalReference()));
-            throw new InvalidStatusException("Invalid payment status: must be PENDING");
+            throw new InvalidStatusException(ErrorMessages.INVALID_PAYMENT_STATUS);
         }
         if (!payRequest.getStatus().equals(PaymentRequestStatus.PENDING)) {
             logRepository.save(AuditLogs.failure(transaction, payRequest,
                     FailureReason.INVALID_PAYMENT_REQUEST_STATUS, payRequest.getExternalReference()));
-            throw new InvalidStatusException("Invalid payment request status: must be PENDING");
+            throw new InvalidStatusException(ErrorMessages.INVALID_PAYMENT_STATUS);
         }
         if (payRequest.getExpiresAt().isBefore(LocalDateTime.now())) {
             payRequest.setStatus(PaymentRequestStatus.EXPIRED);
@@ -119,12 +120,12 @@ public class PaymentRequestService {
         if (sender == null) {
             logRepository.save(AuditLogs.failure(transaction, payRequest,
                     FailureReason.SENDER_ACCOUNT_NOT_FOUND, payRequest.getExternalReference()));
-            throw new ResourceNotFoundException("Sender account not found.");
+            throw new ResourceNotFoundException(ErrorMessages.ACCOUNT_NOT_FOUND);
         }
         if (!sender.getStatus().equals(AccountStatus.ACTIVE)) {
             logRepository.save(AuditLogs.failure(transaction, payRequest,
                     FailureReason.ACCOUNT_FROZEN, payRequest.getExternalReference()));
-            throw new InvalidAccountStatusException("Sender account is not ACTIVE.");
+            throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
         if (sender.getBalance().compareTo(payRequest.getAmount()) < 0) {
             logRepository.save(AuditLogs.failure(transaction, payRequest,
@@ -136,7 +137,7 @@ public class PaymentRequestService {
         if (recipient == null) {
             logRepository.save(AuditLogs.failure(transaction, payRequest,
                     FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND, payRequest.getExternalReference()));
-            throw new ResourceNotFoundException("Recipient account not found.");
+            throw new ResourceNotFoundException(ErrorMessages.RECIPIENT_NOT_FOUND);
         }
 
         sender.setBalance(sender.getBalance().subtract(transaction.getAmount()));
@@ -158,5 +159,57 @@ public class PaymentRequestService {
         logRepository.save(AuditLogs.success(transaction, payRequest, payRequest.getExternalReference()));
 
         return new PaymentRequestResponse(payRequest);
+    }
+
+    // New PaymentRequest for existing Transaction.
+    @Transactional(noRollbackFor = {
+            ResourceNotFoundException.class,
+            InvalidStatusException.class,
+            ResourceAlreadyRegisteredException.class,
+            UnauthorizedAccessException.class})
+    public PaymentRequestResponse addPaymentRequest(Long accountNumber, AddPaymentRequest request) {
+
+        if (requestRep.existsByExternalReference(request.externalReference())) {
+            logRepository.save(AuditLogs.failure(null, accountNumber.toString(), null,
+                    TransactionType.PAYMENT_REQUEST, FailureReason.DUPLICATED, request.externalReference()));
+            throw new ResourceAlreadyRegisteredException(ErrorMessages.DUPLICATED_PAYMENT_REQUEST);
+        }
+
+        Account recipient = accountRep.findById(accountNumber)
+                .orElse(null);
+        if (recipient == null) {
+            logRepository.save(AuditLogs.failure(
+                    null, accountNumber.toString(), null, TransactionType.PAYMENT_REQUEST,
+                    FailureReason.RECIPIENT_ACCOUNT_NOT_FOUND, request.externalReference()));
+            throw new ResourceNotFoundException(ErrorMessages.RECIPIENT_NOT_FOUND);
+        }
+
+        Transaction transaction = transactionRep.findByIdForUpdate(request.transactionId())
+                .orElse(null);
+        if (transaction == null) {
+            logRepository.save(AuditLogs.failure(
+                    null, accountNumber.toString(), null, TransactionType.PAYMENT_REQUEST,
+                    FailureReason.TRANSACTION_NOT_FOUND, request.externalReference()));
+            throw new ResourceNotFoundException(ErrorMessages.TRANSACTION_NOT_FOUND);
+        }
+        if (!recipient.equals(transaction.getRecipient())) {
+            logRepository.save(AuditLogs.failure(null, accountNumber.toString(), transaction.getAmount(),
+                    TransactionType.PAYMENT_REQUEST, FailureReason.NOT_AUTHORIZED));
+            throw new UnauthorizedAccessException();
+        }
+        if (!transaction.getStatus().equals(TransactionStatus.PENDING)) {
+            logRepository.save(AuditLogs.failure(transaction, null,
+                    FailureReason.INVALID_TRANSACTION_STATUS, request.externalReference()));
+            throw new InvalidStatusException(ErrorMessages.INVALID_PAYMENT_STATUS);
+        }
+
+        String paymentCode = PaymentCodeGenerator.generate(
+                request.paymentMethod(), transaction.getAmount(), request.externalReference(), accountNumber);
+        PaymentRequest newPayRequest = new PaymentRequest(transaction, request, paymentCode);
+
+        requestRep.save(newPayRequest);
+        logRepository.save(AuditLogs.pending(transaction, newPayRequest));
+
+        return new PaymentRequestResponse(newPayRequest);
     }
 }
