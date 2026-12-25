@@ -27,5 +27,5 @@ public interface PaymentRequestRepository extends JpaRepository<PaymentRequest, 
             WHERE (r.transaction.id = :transactionId
             AND r.status = 'PENDING')
             """)
-    List<PaymentRequest> findByTransactionId(@Param("transactionId") Long transactionId);
+    List<PaymentRequest> findPendingByTransactionId(@Param("transactionId") Long transactionId);
 }

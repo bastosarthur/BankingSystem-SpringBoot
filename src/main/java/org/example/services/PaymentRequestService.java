@@ -150,7 +150,7 @@ public class PaymentRequestService {
         transaction.setCompletedAt(LocalDateTime.now());
         transaction.setCompletedPayRequest(payRequest);
 
-        List<PaymentRequest> list = requestRep.findByTransactionId(transaction.getId());
+        List<PaymentRequest> list = requestRep.findPendingByTransactionId(transaction.getId());
         for (PaymentRequest r : list) {
             r.setStatus(PaymentRequestStatus.CANCELED);
         }

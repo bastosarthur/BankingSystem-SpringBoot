@@ -164,7 +164,8 @@ public class TransactionService {
 
     @Transactional(noRollbackFor = {
             UnauthorizedCardPaymentException.class,
-            ResourceAlreadyRegisteredException.class})
+            ResourceAlreadyRegisteredException.class,
+            InvalidAccountStatusException.class})
     public TransactionResponse newCardPayment(Long recipientAccount, CardPayment request) {
 
         if (transactionRep.existsByExternalReference(request.externalReference())) {
@@ -185,6 +186,7 @@ public class TransactionService {
             logRepository.save(AuditLogs.failure(
                     request.cardNumber(), recipientAccount.toString(), request.amount(),
                     TransactionType.CARD_PAYMENT, FailureReason.ACCOUNT_FROZEN, request.externalReference()));
+            throw new InvalidAccountStatusException(ErrorMessages.ACCOUNT_FROZEN);
         }
         Transaction transaction = new Transaction(TransactionType.CARD_PAYMENT, sender, null,
                 request.amount(), TransactionStatus.FAILED, PaymentMethod.CARD, request.externalReference());
