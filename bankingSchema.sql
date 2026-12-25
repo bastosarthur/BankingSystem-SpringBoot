@@ -10,7 +10,7 @@ create type transaction_status as enum ('PENDING', 'APPROVED', 'EXPIRED', 'CANCE
 
 create type attempt_result as enum ('SUCCESS', 'FAILED', 'PENDING');
 
-create type failure_reason as enum ('INSUFFICIENT_BALANCE', 'ACCOUNT_FROZEN', 'INTERNAL_SERVER_ERROR', 'ACCOUNT_TERMINATED', 'RECIPIENT_ACCOUNT_NOT_FOUND', 'SENDER_ACCOUNT_NOT_FOUND', 'CANCELED');
+create type failure_reason as enum ('INSUFFICIENT_BALANCE', 'ACCOUNT_FROZEN', 'INTERNAL_SERVER_ERROR', 'ACCOUNT_TERMINATED', 'RECIPIENT_ACCOUNT_NOT_FOUND', 'SENDER_ACCOUNT_NOT_FOUND', 'CANCELED', 'DUPLICATED', 'PAYMENT_REQUEST_NOT_FOUND', 'EXPIRED_PAYMENT_REQUEST', 'INVALID_PAYMENT_REQUEST_STATUS', 'TRANSACTION_NOT_FOUND', 'INVALID_TRANSACTION_STATUS', 'NOT_AUTHORIZED');
 
 create type payment_request_status as enum ('PENDING', 'PAID', 'EXPIRED', 'CANCELED');
 
@@ -70,27 +70,30 @@ create table if not exists account_credentials
 
 create table if not exists transactions
 (
-    id                bigint generated always as identity (start with 100000000000)
+    id                 bigint generated always as identity (start with 100000000000)
         constraint pk_transactions
             primary key,
-    type              transaction_type                                         not null,
-    sender_account    bigint
+    type               transaction_type                                         not null,
+    sender_account     bigint
         constraint fk_sender
             references accounts,
-    recipient_account bigint
+    recipient_account  bigint
         constraint fk_recipient
             references accounts,
-    pay_request_id    bigint
+    pay_request_id     bigint
         constraint unique_payment_request
             unique,
-    amount            numeric(15, 2)                                           not null
+    amount             numeric(15, 2)                                           not null
         constraint valid_amount
             check (amount > (0)::numeric),
-    status            transaction_status default 'PENDING'::transaction_status not null,
-    created_at        timestamp          default CURRENT_TIMESTAMP             not null,
-    completed_at      timestamp,
-    payment_method    payment_method,
-    card_number       varchar(16),
+    status             transaction_status default 'PENDING'::transaction_status not null,
+    created_at         timestamp          default CURRENT_TIMESTAMP             not null,
+    completed_at       timestamp,
+    payment_method     payment_method,
+    card_number        varchar(16),
+    external_reference uuid
+        constraint unique_tx_external_reference
+            unique,
     constraint valid_payment_method
         check (((type = 'DEPOSIT'::transaction_type) AND (payment_method IS NULL)) OR
                ((type = 'WITHDRAW'::transaction_type) AND (payment_method IS NULL)) OR
@@ -112,9 +115,10 @@ alter table transactions
                ((type = 'TRANSFER'::transaction_type) AND (status = 'FAILED'::transaction_status) AND
                 (sender_account IS NOT NULL)) OR
                ((type = 'PAYMENT_REQUEST'::transaction_type) AND (status <> 'APPROVED'::transaction_status) AND
-                (recipient_account IS NOT NULL)) OR
+                (recipient_account IS NOT NULL) AND (external_reference IS NOT NULL)) OR
                ((type = 'PAYMENT_REQUEST'::transaction_type) AND (status = 'APPROVED'::transaction_status) AND
-                (sender_account IS NOT NULL) AND (recipient_account IS NOT NULL)) OR
+                (sender_account IS NOT NULL) AND (recipient_account IS NOT NULL) AND
+                (external_reference IS NOT NULL)) OR
                ((type = 'API_FEE'::transaction_type) AND (sender_account IS NOT NULL) AND (recipient_account = 5000) AND
                 (amount = 0.50)) OR ((type = 'OVERNIGHT_PROFIT'::transaction_type) AND (sender_account = 6000) AND
                                      (recipient_account = 5000)) OR
@@ -125,7 +129,7 @@ alter table transactions
                ((type = 'OVERNIGHT_REDEMPTION'::transaction_type) AND (sender_account = 6000) AND
                 (recipient_account IS NULL)) OR
                ((type = 'CARD_PAYMENT'::transaction_type) AND (sender_account IS NOT NULL) AND
-                (recipient_account IS NOT NULL))) not valid;
+                (recipient_account IS NOT NULL) AND (external_reference IS NOT NULL))) not valid;
 
 create table if not exists audit_logs
 (
@@ -139,7 +143,7 @@ create table if not exists audit_logs
     external_reference uuid,
     sender_account     varchar(255),
     recipient_account  varchar(255),
-    amount             numeric(15, 2)                      not null
+    amount             numeric(15, 2)
         constraint valid_amount
             check (amount >= (0)::numeric),
     type               transaction_type                    not null,
