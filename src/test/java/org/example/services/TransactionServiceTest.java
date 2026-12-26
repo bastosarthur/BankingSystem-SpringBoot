@@ -103,6 +103,7 @@ class TransactionServiceTest {
         DepositRequest request = AccountTestData.validDepRequest();
         Long invalidAccNumber = AccountTestData.wrongAccNumber;
 
+        when(accountRep.findByIdForUpdate(invalidAccNumber)).thenReturn(Optional.empty());
         // 2. Act 3. Assert
         assertThrows(ResourceNotFoundException.class, () ->
                 txService.deposit(invalidAccNumber, request));
@@ -199,13 +200,14 @@ class TransactionServiceTest {
     void withdraw_ShouldThrow_ResourceNotFoundException() {
         // 1. Assert
         WithdrawRequest request = AccountTestData.validWithdrawRequest();
-        Long accountNumber = AccountTestData.correctAccNumber;
+        Long invalidAccNumber = AccountTestData.wrongAccNumber;
 
+        when(accountRep.findByIdForUpdate(invalidAccNumber)).thenReturn(Optional.empty());
         // 2. Act 3. Assert
         assertThrows(ResourceNotFoundException.class, () ->
-                txService.withdraw(accountNumber, request));
+                txService.withdraw(invalidAccNumber, request));
 
-        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
+        verify(accountRep, times(1)).findByIdForUpdate(invalidAccNumber);
         verifyNoInteractions(transactionRep, ledgerRep);
     }
 
