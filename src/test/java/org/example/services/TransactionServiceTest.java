@@ -7,6 +7,7 @@ import org.example.entities.Transaction;
 import org.example.enums.TransactionStatus;
 import org.example.enums.TransactionType;
 import org.example.exceptions.InvalidAccountStatusException;
+import org.example.exceptions.ResourceNotFoundException;
 import org.example.repositories.*;
 import org.example.testdata.AccountTestData;
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,17 @@ class TransactionServiceTest {
         assertEquals(TransactionStatus.APPROVED, response.status());
         assertEquals(account.getBalance(), initialBalance.add(request.amount()));
 
+    }
+
+    @Test
+    void deposit_ShouldThrow_ResourceNotFoundException() {
+        // 1. Arrange
+        DepositRequest request = AccountTestData.validDepRequest();
+        Long invalidAccNumber = AccountTestData.wrongAccNumber;
+
+        // 2. Act 3. Assert
+        assertThrows(ResourceNotFoundException.class, () ->
+                txService.deposit(invalidAccNumber, request));
     }
 
     @Test
