@@ -65,19 +65,36 @@ class TransactionServiceTest {
         // 3. Assert
         assertNotNull(response);
 
-        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
-
         ArgumentCaptor<Transaction> txCaptor = ArgumentCaptor.forClass(Transaction.class);
         verify(transactionRep, times(1)).save(txCaptor.capture());
         Transaction transaction = txCaptor.getValue();
+
+        ArgumentCaptor<AuditLogs> logCaptor = ArgumentCaptor.forClass(AuditLogs.class);
+        verify(logRepository, times(1)).save(logCaptor.capture());
+        AuditLogs log = logCaptor.getValue();
+
+        ArgumentCaptor<FinancialLedger> ledgerCaptor = ArgumentCaptor.forClass(FinancialLedger.class);
+        verify(ledgerRep, times(1)).save(ledgerCaptor.capture());
+        FinancialLedger ledger = ledgerCaptor.getValue();
+
+        assertEquals(initialBalance.add(request.amount()), account.getBalance());
         assertEquals(request.amount(), transaction.getAmount());
         assertEquals(accountNumber, transaction.getRecipient().getAccountNumber());
         assertEquals(accountNumber, response.recipientAccount());
         assertEquals(request.amount(), response.amount());
+        assertEquals(request.amount(), log.getAmount());
+        assertEquals(request.amount(), ledger.getAmount());
         assertEquals(TransactionType.DEPOSIT, response.type());
         assertEquals(TransactionStatus.APPROVED, response.status());
-        assertEquals(account.getBalance(), initialBalance.add(request.amount()));
+        assertEquals(response.type(), log.getType());
+        assertEquals(response.type(), transaction.getType());
+        assertEquals(response.type(), ledger.getType());
+        assertEquals(transaction.getId(), log.getTransactionId());
+        assertEquals(transaction.getId(), ledger.getTransaction().getId());
+        assertEquals(accountNumber, ledger.getRecipient().getAccountNumber());
+        assertEquals(accountNumber, Long.valueOf(log.getRecipientAccount()));
 
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
     }
 
     @Test
@@ -90,6 +107,7 @@ class TransactionServiceTest {
         assertThrows(ResourceNotFoundException.class, () ->
                 txService.deposit(invalidAccNumber, request));
 
+        verify(accountRep, times(1)).findByIdForUpdate(invalidAccNumber);
         verifyNoInteractions(transactionRep, ledgerRep);
     }
 
@@ -148,6 +166,8 @@ class TransactionServiceTest {
         assertEquals(request.amount(), tx.getAmount());
         assertEquals(request.amount(), ledger.getAmount());
         assertEquals(request.amount(), log.getAmount());
+
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
     }
 
     @Test
@@ -164,6 +184,7 @@ class TransactionServiceTest {
         assertThrows(InsufficientBalanceException.class, () ->
                 txService.withdraw(accountNumber, request));
 
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
         verifyNoInteractions(ledgerRep);
     }
 
@@ -177,6 +198,25 @@ class TransactionServiceTest {
         assertThrows(ResourceNotFoundException.class, () ->
                 txService.withdraw(accountNumber, request));
 
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
+        verifyNoInteractions(transactionRep, ledgerRep);
+    }
+
+    @Test
+    void withdraw_ShouldThrow_InvalidAccountStatusException_WhenFrozenAccount() {
+        // 1. Arrange
+        WithdrawRequest request = AccountTestData.validWithdrawRequest();
+        Long accountNumber = AccountTestData.correctAccNumber;
+        Account account = AccountTestData.frozenPersonAccount();
+
+        when(accountRep.findByIdForUpdate(accountNumber))
+                .thenReturn(Optional.of(account));
+
+        // 2. Act 3. Assert
+        assertThrows(InvalidAccountStatusException.class, () ->
+                txService.withdraw(accountNumber, request));
+
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
         verifyNoInteractions(transactionRep, ledgerRep);
     }
 
