@@ -168,6 +168,21 @@ class TransactionServiceTest {
     }
 
     @Test
+    void withdraw_ShouldThrow_ResourceNotFoundException() {
+        // 1. Assert
+        WithdrawRequest request = AccountTestData.validWithdrawRequest();
+        Long accountNumber = AccountTestData.correctAccNumber;
+
+        // 2. Act 3. Assert
+        assertThrows(ResourceNotFoundException.class, () ->
+                txService.withdraw(accountNumber, request));
+
+        verifyNoInteractions(transactionRep, ledgerRep);
+    }
+
+
+
+    @Test
     void transfer() {
     }
 
