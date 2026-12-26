@@ -1,6 +1,7 @@
 package org.example.testdata;
 
 import org.example.dto.requests.CreateAccountRequest;
+import org.example.dto.requests.DepositRequest;
 import org.example.dto.requests.LoginRequest;
 import org.example.entities.Account;
 import org.example.entities.AccountCredentials;
@@ -59,9 +60,29 @@ public class AccountTestData {
         return account;
     }
 
+    // Mutable Entities MUST be methods so each test gets a fresh copy
+    public static Account repositoryActivePersonAccountFor() {
+        Account account = new Account(
+                AccountType.PERSON,
+                AccountStatus.ACTIVE,
+                "10716611406",
+                "Arthur Rocha",
+                "arthur@gmail.com",
+                "819813555792",
+                "121212122121212"
+        );
+        account.setBalance(BigDecimal.valueOf(12000.00));
+        return account;
+    }
+
     public static AccountCredentials validCredentials() {
         return new AccountCredentials(
                 12345678L,
                 BCrypt.hashpw("Arthur123*", BCrypt.gensalt()));
+    }
+
+    public static DepositRequest validDepRequest() {
+        return new DepositRequest(
+                BigDecimal.valueOf(1000));
     }
 }

@@ -1,0 +1,93 @@
+package org.example.services;
+
+import org.example.dto.requests.DepositRequest;
+import org.example.dto.responses.TransactionResponse;
+import org.example.entities.Account;
+import org.example.entities.Transaction;
+import org.example.enums.TransactionStatus;
+import org.example.enums.TransactionType;
+import org.example.repositories.*;
+import org.example.testdata.AccountTestData;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class TransactionServiceTest {
+
+    @Mock
+    private AccountRepository accountRep;
+
+    @Mock
+    private AccountCredentialsRepository credentialsRep;
+
+    @Mock
+    private TransactionRepository transactionRep;
+
+    @Mock
+    private AuditLogsRepository logRepository;
+
+    @Mock
+    private LedgerRepository ledgerRep;
+
+    @InjectMocks
+    private TransactionService txService;
+
+    @Test
+    void deposit() {
+        // 1. Assert
+        DepositRequest request = AccountTestData.validDepRequest(); // Amount 1000
+
+        Long accountNumber = AccountTestData.correctAccNumber;
+        Account account = AccountTestData.activePersonAccount();
+
+        BigDecimal initialBalance = account.getBalance();
+        when(accountRep.findByIdForUpdate(accountNumber))
+                        .thenReturn(Optional.of(account));
+        // 2. Act
+        TransactionResponse response = txService.deposit(accountNumber, request);
+
+        // 3. Assert
+        assertNotNull(response);
+
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
+
+        ArgumentCaptor<Transaction> txCaptor = ArgumentCaptor.forClass(Transaction.class);
+        verify(transactionRep, times(1)).save(txCaptor.capture());
+        Transaction transaction = txCaptor.getValue();
+        assertEquals(request.amount(), transaction.getAmount());
+        assertEquals(accountNumber, transaction.getRecipient().getAccountNumber());
+        assertEquals(accountNumber, response.recipientAccount());
+        assertEquals(request.amount(), response.amount());
+        assertEquals(TransactionType.DEPOSIT, response.type());
+        assertEquals(TransactionStatus.APPROVED, response.status());
+        assertEquals(account.getBalance(), initialBalance.add(request.amount()));
+
+    }
+
+    @Test
+    void deposit_ShouldThrow_() {
+    }
+
+    @Test
+    void withdraw() {
+    }
+
+    @Test
+    void transfer() {
+    }
+
+    @Test
+    void newCardPayment() {
+    }
+}
