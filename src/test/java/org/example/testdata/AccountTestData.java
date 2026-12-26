@@ -60,6 +60,21 @@ public class AccountTestData {
         return account;
     }
 
+    public static Account frozenPersonAccount() {
+        Account account = new Account(
+                AccountType.PERSON,
+                AccountStatus.FROZEN,
+                "10716611406",
+                "Arthur Rocha",
+                "arthur@gmail.com",
+                "819813555792",
+                "121212122121212"
+        );
+        account.setAccountNumber(12345678L);
+        account.setBalance(BigDecimal.valueOf(12000.00));
+        return account;
+    }
+
     // Mutable Entities MUST be methods so each test gets a fresh copy
     public static Account repositoryActivePersonAccountFor() {
         Account account = new Account(
@@ -84,5 +99,10 @@ public class AccountTestData {
     public static DepositRequest validDepRequest() {
         return new DepositRequest(
                 BigDecimal.valueOf(1000));
+    }
+
+    public static DepositRequest highDepRequest() {
+        return new DepositRequest(
+                BigDecimal.valueOf(10000000));
     }
 }

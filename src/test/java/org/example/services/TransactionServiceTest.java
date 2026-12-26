@@ -6,6 +6,7 @@ import org.example.entities.Account;
 import org.example.entities.Transaction;
 import org.example.enums.TransactionStatus;
 import org.example.enums.TransactionType;
+import org.example.exceptions.InvalidAccountStatusException;
 import org.example.repositories.*;
 import org.example.testdata.AccountTestData;
 import org.junit.jupiter.api.Test;
@@ -18,8 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,7 +45,7 @@ class TransactionServiceTest {
 
     @Test
     void deposit() {
-        // 1. Assert
+        // 1. Arrange
         DepositRequest request = AccountTestData.validDepRequest(); // Amount 1000
 
         Long accountNumber = AccountTestData.correctAccNumber;
@@ -76,7 +76,21 @@ class TransactionServiceTest {
     }
 
     @Test
-    void deposit_ShouldThrow_() {
+    void deposit_ShouldThrow_InvalidAccountStatusException_WhenAccountIsFrozen() {
+        // 1. Arrange
+        DepositRequest request = AccountTestData.validDepRequest();
+        Long accountNumber = AccountTestData.correctAccNumber;
+        Account account = AccountTestData.frozenPersonAccount(); // FROZEN ACCOUNT
+
+        when(accountRep.findByIdForUpdate(accountNumber))
+                .thenReturn(Optional.of(account));
+        // 2. Act // 3. Assert
+        assertThrows(InvalidAccountStatusException.class, () ->
+                txService.deposit(accountNumber, request));
+
+        verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
+        verifyNoInteractions(transactionRep, ledgerRep);
+
     }
 
     @Test
