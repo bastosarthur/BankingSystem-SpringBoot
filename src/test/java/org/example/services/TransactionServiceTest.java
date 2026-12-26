@@ -149,6 +149,7 @@ class TransactionServiceTest {
         verify(transactionRep, times(1)).save(txCaptor.capture());
         Transaction tx = txCaptor.getValue();
 
+
         ArgumentCaptor<AuditLogs> logCaptor = ArgumentCaptor.forClass(AuditLogs.class);
         verify(logRepository, times(1)).save(logCaptor.capture());
         AuditLogs log = logCaptor.getValue();
@@ -159,13 +160,19 @@ class TransactionServiceTest {
 
         assertEquals(initialBalance.subtract(request.amount()), account.getBalance());
         assertEquals(TransactionStatus.APPROVED, response.status());
+        assertEquals(TransactionStatus.APPROVED, tx.getStatus());
         assertEquals(TransactionType.WITHDRAW, response.type());
+        assertEquals(TransactionType.WITHDRAW, ledger.getType());
+        assertEquals(TransactionType.WITHDRAW, log.getType());
         assertEquals(accountNumber, tx.getSender().getAccountNumber());
         assertEquals(accountNumber, response.senderAccount());
+        assertEquals(accountNumber, ledger.getSender().getAccountNumber());
+        assertEquals(accountNumber, Long.valueOf(log.getSenderAccount()));
         assertEquals(request.amount(), response.amount());
         assertEquals(request.amount(), tx.getAmount());
         assertEquals(request.amount(), ledger.getAmount());
         assertEquals(request.amount(), log.getAmount());
+
 
         verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
     }
