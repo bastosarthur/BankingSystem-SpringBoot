@@ -3,6 +3,7 @@ package org.example.testdata;
 import org.example.dto.requests.CreateAccountRequest;
 import org.example.dto.requests.DepositRequest;
 import org.example.dto.requests.LoginRequest;
+import org.example.dto.requests.WithdrawRequest;
 import org.example.entities.Account;
 import org.example.entities.AccountCredentials;
 import org.example.enums.AccountStatus;
@@ -18,29 +19,29 @@ public class AccountTestData {
 
     public static LoginRequest validLoginRequest() {
         return new LoginRequest(
-                "10716611406",
-                "Arthur123*");
+                "12121212121",
+                "Messi123*");
     }
 
     public static CreateAccountRequest validPersonRequest() {
         return new CreateAccountRequest(
-                "Arthur Bastos",
+                "Lionel Messi",
                 "12345678910",
-                "arthur@gmail.com",
+                "messi@gmail.com",
                 "81981818181",
                 AccountType.PERSON,
-                "Arthur123*"
+                "Messi123*"
         );
     }
 
     public static CreateAccountRequest invalidDocumentPersonRequest() {
         return new CreateAccountRequest(
-                "Arthur Bastos",
+                "Lionel Messi",
                 "12345678910111090909",
-                "arthur@gmail.com",
+                "messi@gmail.com",
                 "81981818181",
                 AccountType.PERSON,
-                "Arthur123*"
+                "Messi123*"
         );
     }
 
@@ -49,10 +50,10 @@ public class AccountTestData {
         Account account = new Account(
                 AccountType.PERSON,
                 AccountStatus.ACTIVE,
-                "10716611406",
-                "Arthur Rocha",
-                "arthur@gmail.com",
-                "819813555792",
+                "12345678910",
+                "Lionel Messi",
+                "messi@gmail.com",
+                "81981818181",
                 "121212122121212"
         );
         account.setAccountNumber(12345678L);
@@ -64,10 +65,10 @@ public class AccountTestData {
         Account account = new Account(
                 AccountType.PERSON,
                 AccountStatus.FROZEN,
-                "10716611406",
-                "Arthur Rocha",
-                "arthur@gmail.com",
-                "819813555792",
+                "12345678910",
+                "Lionel Messi",
+                "messi@gmail.com",
+                "81981818181",
                 "121212122121212"
         );
         account.setAccountNumber(12345678L);
@@ -75,25 +76,10 @@ public class AccountTestData {
         return account;
     }
 
-    // Mutable Entities MUST be methods so each test gets a fresh copy
-    public static Account repositoryActivePersonAccountFor() {
-        Account account = new Account(
-                AccountType.PERSON,
-                AccountStatus.ACTIVE,
-                "10716611406",
-                "Arthur Rocha",
-                "arthur@gmail.com",
-                "819813555792",
-                "121212122121212"
-        );
-        account.setBalance(BigDecimal.valueOf(12000.00));
-        return account;
-    }
-
     public static AccountCredentials validCredentials() {
         return new AccountCredentials(
                 12345678L,
-                BCrypt.hashpw("Arthur123*", BCrypt.gensalt()));
+                BCrypt.hashpw("Messi123*", BCrypt.gensalt()));
     }
 
     public static DepositRequest validDepRequest() {
@@ -101,8 +87,13 @@ public class AccountTestData {
                 BigDecimal.valueOf(1000));
     }
 
-    public static DepositRequest highDepRequest() {
-        return new DepositRequest(
+    public static WithdrawRequest validWithdrawRequest() {
+        return new WithdrawRequest(
+                BigDecimal.valueOf(1000));
+    }
+
+    public static WithdrawRequest highWithdrawRequest() {
+        return new WithdrawRequest(
                 BigDecimal.valueOf(10000000));
     }
 }
