@@ -118,15 +118,18 @@ class TransactionServiceTest {
         DepositRequest request = AccountTestData.validDepRequest();
         Long accountNumber = AccountTestData.correctAccNumber;
         Account account = AccountTestData.frozenPersonAccount(); // FROZEN ACCOUNT
+        BigDecimal initialBalance = account.getBalance();
 
         when(accountRep.findByIdForUpdate(accountNumber))
                 .thenReturn(Optional.of(account));
         // 2. Act // 3. Assert
         assertThrows(InvalidAccountStatusException.class, () ->
                 txService.deposit(accountNumber, request));
+        assertEquals(initialBalance, account.getBalance());
 
         verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
         verifyNoInteractions(transactionRep, ledgerRep);
+
     }
 
     @Test
@@ -184,6 +187,7 @@ class TransactionServiceTest {
         WithdrawRequest request = AccountTestData.highWithdrawRequest(); // 1000000000 withdraw attempt
         Long accountNumber = AccountTestData.correctAccNumber;
         Account account = AccountTestData.activePersonAccount(); // 12.000 balance
+        BigDecimal initialBalance = account.getBalance();
 
         when(accountRep.findByIdForUpdate(accountNumber))
                 .thenReturn(Optional.of(account));
@@ -191,6 +195,7 @@ class TransactionServiceTest {
         // 2. Act 3. Assert
         assertThrows(InsufficientBalanceException.class, () ->
                 txService.withdraw(accountNumber, request));
+        assertEquals(initialBalance, account.getBalance());
 
         verify(accountRep, times(1)).findByIdForUpdate(accountNumber);
         verifyNoInteractions(ledgerRep);
